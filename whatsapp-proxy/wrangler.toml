@@ -40,4 +40,6 @@ certificate_id = "d23b09be-b329-4a44-84a8-fc0f7afc3843"
 # certificate_id = "cole-o-certificate-id-producao"
 
 [triggers]
-crons = ["* * * * *"]
+# "* * * * *"  : fila de mensagens, aniversários e automação financeira.
+# "*/3 * * * *" : baixa de pagamentos da Cora no Firestore (reconcileCoraPayments).
+crons = ["* * * * *", "*/3 * * * *"]

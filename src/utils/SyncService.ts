@@ -1,4 +1,4 @@
-import { collection, query, where, getDocs, doc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { collection, query, where, getDocs, getDoc, doc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../firebase';
 
 const COLLECTION_NAME = 'financial_payments';
@@ -75,6 +75,33 @@ export const SyncService = {
     },
 
     /**
+     * Remove vários documentos do cache de uma vez (em lotes, limite de 500 do Firestore).
+     */
+    async deletePaymentsFromFirestore(paymentIds: string[]) {
+        const ids = paymentIds.filter(Boolean);
+        for (let i = 0; i < ids.length; i += 400) {
+            const batch = writeBatch(db);
+            ids.slice(i, i + 400).forEach(id => batch.delete(doc(db, COLLECTION_NAME, id)));
+            await batch.commit();
+        }
+        if (ids.length > 0) console.log(`[Sync] ${ids.length} cobrança(s) removida(s) do cache.`);
+    },
+
+    /**
+     * Dono (studentId) gravado no cache para uma fatura, ou null se ela nunca foi gravada.
+     * Usado para impedir que um irmão "puxe" a cobrança manual do outro.
+     */
+    async getPaymentOwner(paymentId: string): Promise<string | null> {
+        try {
+            const snap = await getDoc(doc(db, COLLECTION_NAME, paymentId));
+            return snap.exists() ? (snap.data().studentId as string) || null : null;
+        } catch (error) {
+            console.error("[Sync] Erro ao ler dono da cobrança:", error);
+            return null;
+        }
+    },
+
+    /**
      * Estratégia Cache-First:
      * 1. Busca no Firestore pelo studentId
      * 2. Se tiver dados, retorna eles
@@ -90,7 +117,8 @@ export const SyncService = {
 
             if (snapshot.empty) return null;
 
-            return snapshot.docs.map(d => d.data());
+            // O id do documento é o id da fatura; garante o campo mesmo em docs antigos sem `id`.
+            return snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
         } catch (error) {
             console.error("[Sync] Erro ao ler cache:", error);
             return null;

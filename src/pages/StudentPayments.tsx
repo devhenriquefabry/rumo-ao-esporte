@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
-import { auth } from '../firebase';
+import { useEffect, useRef, useState } from 'react';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { auth, db } from '../firebase';
 import { fetchResponsavelRegistrations, getSessionStudentEmail } from '../utils/responsavelIdentity';
 import { RefreshCw, ChevronDown, ChevronUp } from 'lucide-react';
 import PageContainer from '../components/PageContainer';
 import PageTitle from '../components/PageTitle';
 import { PaymentCard } from '../components/PaymentCard';
 import { syncStudentFinancialData } from '../utils/financialSync';
-import { SyncService } from '../utils/SyncService';
+import { isPaidStatus } from '../utils/financialSyncSafety';
 
 const workerUrl = import.meta.env.VITE_WORKER_URL;
 
@@ -16,6 +17,48 @@ export default function StudentPayments() {
     const [loading, setLoading] = useState(true);
     const [loadingPayments, setLoadingPayments] = useState(false);
     const [showFuture, setShowFuture] = useState(false);
+
+    // Listeners ao vivo (cobranças + cadastro). O Worker da Cora e o Deep Sync escrevem no
+    // Firestore; com onSnapshot a baixa aparece na hora, sem recarregar a página.
+    const liveUnsubsRef = useRef<Array<() => void>>([]);
+
+    const stopLive = () => {
+        liveUnsubsRef.current.forEach(unsub => unsub());
+        liveUnsubsRef.current = [];
+    };
+
+    const startLive = (registrationDocs: Array<{ id: string; ref: any }>) => {
+        stopLive();
+        const byRegistration = new Map<string, any[]>();
+
+        const publish = () => {
+            const merged = new Map<string, any>();
+            byRegistration.forEach(list => list.forEach(p => merged.set(p.id, p)));
+            const sorted = Array.from(merged.values())
+                .sort((a: any, b: any) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
+            setPayments(sorted);
+        };
+
+        registrationDocs.forEach(regDoc => {
+            liveUnsubsRef.current.push(onSnapshot(
+                query(collection(db, 'financial_payments'), where('studentId', '==', regDoc.id)),
+                snapshot => {
+                    byRegistration.set(regDoc.id, snapshot.docs.map(d => ({ ...d.data(), id: d.id })));
+                    publish();
+                },
+                error => console.error(`[Financeiro ao vivo] ${regDoc.id}:`, error)
+            ));
+
+            liveUnsubsRef.current.push(onSnapshot(
+                regDoc.ref,
+                (snapshot: any) => {
+                    if (!snapshot.exists()) return;
+                    setAllRegistrations(prev => prev.map(r => r.id === regDoc.id ? { ...r, ...snapshot.data() } : r));
+                },
+                (error: unknown) => console.error(`[Cadastro ao vivo] ${regDoc.id}:`, error)
+            ));
+        });
+    };
 
     useEffect(() => {
         const unsubscribe = auth.onAuthStateChanged(async (user) => {
@@ -29,14 +72,16 @@ export default function StudentPayments() {
                         const regs = registrationDocs.map(d => ({ id: d.id, ...d.data() } as any));
                         setAllRegistrations(regs);
 
-                        // 2. Fetch payments (using CPF from first registration found)
+                        // 2. Mostra o que já está no Firestore AGORA e acompanha mudanças ao vivo.
+                        startLive(registrationDocs);
+
+                        // 3. Atualiza com o provedor em segundo plano (sem travar a tela).
                         // Passa "regs" diretamente em vez de usar o estado "allRegistrations":
                         // setAllRegistrations acima ainda não foi aplicado neste ponto (React
-                        // atualiza o estado de forma assíncrona), entao fetchPayments rodaria
-                        // com a lista vazia na primeira carga da pagina.
+                        // atualiza o estado de forma assíncrona).
                         const firstWithCpf = regs.find(r => r.responsavel?.cpf);
                         if (firstWithCpf?.responsavel?.cpf) {
-                            await fetchPayments(firstWithCpf.responsavel.cpf, regs);
+                            void fetchPayments(firstWithCpf.responsavel.cpf, regs);
                         }
                     }
                 } catch (error) {
@@ -49,14 +94,18 @@ export default function StudentPayments() {
             }
         });
 
-        return () => unsubscribe();
+        return () => {
+            unsubscribe();
+            stopLive();
+        };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const fetchPayments = async (cpf: string, registrations: any[] = allRegistrations) => {
         setLoadingPayments(true);
         try {
-            // SYNC all registrations with the payment provider (Deep Sync)
-            // This ensures Firestore is updated with the latest status
+            // Deep Sync com o provedor: grava no Firestore, e os listeners acima atualizam a tela.
+            // Um aluno por vez e com erro isolado: a falha de um não impede os demais.
             for (const reg of registrations) {
                 try {
                     await syncStudentFinancialData(
@@ -70,32 +119,6 @@ export default function StudentPayments() {
                     console.error(`[SYNC ERROR] ${reg.id}:`, e);
                 }
             }
-
-            // Load payments from Firestore Cache (consolidated)
-            const allPayments: any[] = [];
-            const seenIds = new Set<string>();
-
-            for (const reg of registrations) {
-                const cached = await SyncService.getCachedPayments(reg.id);
-                if (cached) {
-                    cached.forEach(p => {
-                        if (!seenIds.has(p.id)) {
-                            seenIds.add(p.id);
-                            allPayments.push(p);
-                        }
-                    });
-                }
-            }
-
-            // Fallback for UI: If Firestore empty (e.g. first time), try one last manual fetch if needed?
-            // Actually syncStudentFinancialData already populates FS.
-
-            // Sort by due date
-            allPayments.sort((a: any, b: any) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
-            setPayments(allPayments);
-
-        } catch (error) {
-            console.error("Error fetching payments:", error);
         } finally {
             setLoadingPayments(false);
         }
@@ -154,7 +177,14 @@ export default function StudentPayments() {
                     return nameMatch && modalityMatch;
                 });
 
-                const isRegistrationPaid = registration.status === 'confirmado';
+                // A matrícula vale pela PRÓPRIA fatura. `status` do cadastro não serve sozinho: o
+                // Deep Sync o troca por pago/pendente/atrasado e a matrícula paga aparecia "PENDENTE".
+                const matriculaPayment = studentPayments.find((p: any) =>
+                    p.externalReference?.includes('_MATRICULA_') || /matr[ií]cula/i.test(p.description || '')
+                );
+                const isRegistrationPaid = matriculaPayment
+                    ? isPaidStatus(matriculaPayment.status)
+                    : ['confirmado', 'pago'].includes(registration.status);
 
                 // Category sorting for this specific student
                 const pending = studentPayments.filter((p: any) =>

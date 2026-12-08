@@ -357,6 +357,16 @@ export default {
       }
     }
 
+    // Dispara a reconciliação Cora -> Firestore na hora e devolve o resumo (útil para conferir o cron).
+    if (path === "/cora/reconcile" && (request.method === "POST" || request.method === "GET")) {
+      try {
+        const result = await reconcileCoraPayments(env);
+        return jsonResponse({ success: true, ...result }, 200, corsHeaders);
+      } catch (err) {
+        return jsonResponse({ success: false, error: err.message }, 500, corsHeaders);
+      }
+    }
+
     if (path === "/asaas/webhook" && request.method === "POST") {
       try {
         if (env.ASAAS_WEBHOOK_TOKEN) {
@@ -936,6 +946,17 @@ export default {
 
   // --- PROCESSADOR DE FILA E AUTOMAÃ‡ÃƒO (CRON) ---
   async scheduled(event, env, ctx) {
+    // Cron dedicado (a cada 3 min): baixa de pagamentos da Cora no Firestore.
+    // Invocação própria = orçamento de subrequisições próprio, sem disputar com a fila de mensagens.
+    if (event.cron === CORA_RECONCILE_CRON) {
+      try {
+        await reconcileCoraPayments(env);
+      } catch (err) {
+        console.error("[CoraReconcile] Erro no cron:", err.message);
+      }
+      return;
+    }
+
     // 1. Processa Fila de Mensagens Pendentes (Cron a cada 1 min)
     await processQueue(env);
     
@@ -1625,6 +1646,161 @@ async function syncStudentPayments(env, registrationId, cpf) {
     customerId: customer.id,
     status: statusData.status
   };
+}
+
+// --- RECONCILIAÇÃO CORA -> FIRESTORE ---------------------------------------
+// O Asaas avisa por webhook (/asaas/webhook). A Cora é o provedor ativo e nada
+// avisava o Firestore quando um pagamento caía: o portal e o painel só ficavam
+// corretos depois que alguém abria a tela e rodava o Deep Sync (ou o admin
+// clicava em "Sincronizar"). Este cron consulta as faturas PAGAS da Cora a cada
+// 3 minutos e dá baixa no Firestore sozinho.
+//
+// Custo zero: roda no plano gratuito (1 invocação / 3 min, ~2 chamadas à Cora e
+// só escreve quando há baixa nova). Os IDs já tratados ficam em UMA chave do KV
+// para não reler o Firestore a cada ciclo.
+const CORA_RECONCILE_CRON = "*/3 * * * *";
+const CORA_RECONCILE_KV_KEY = "cora:reconcile:paid-ids";
+const CORA_RECONCILE_PAGE_SIZE = 50;
+const CORA_RECONCILE_MAX_PAGES = 4;
+const CORA_RECONCILE_PAST_DAYS = 120;
+const CORA_RECONCILE_FUTURE_DAYS = 45;
+// Plano gratuito: 50 subrequisições por invocação. Paramos com folga.
+const CORA_RECONCILE_CALL_BUDGET = 40;
+const PAID_PAYMENT_STATUSES = ["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH", "DONE"];
+
+function isoDateOffset(days) {
+  const date = new Date(Date.now() + days * 86400000);
+  return date.toISOString().slice(0, 10);
+}
+
+async function reconcileCoraPayments(env) {
+  if (normalizeProvider(env.PAYMENT_PROVIDER) !== "cora") return { skipped: "provedor-ativo-nao-e-cora" };
+  const environment = resolveCoraEnvironment(null, env);
+  if (!getCoraFetcher(env, environment)?.fetch) return { skipped: "cora-nao-configurada" };
+  if (!env.RAE_STORAGE) return { skipped: "kv-indisponivel" };
+
+  const known = new Set((await env.RAE_STORAGE.get(CORA_RECONCILE_KV_KEY, "json").catch(() => null)) || []);
+  const summary = { listed: 0, newPaid: 0, updated: 0, alreadyOk: 0, unresolved: 0, deferred: 0, students: 0, complete: false };
+  let calls = 0;
+
+  // 1. Faturas pagas na janela de vencimento (paginado; para quando a página não traz nada novo).
+  const paidItems = new Map();
+  let complete = false;
+  for (let page = 1; page <= CORA_RECONCILE_MAX_PAGES; page++) {
+    const result = await coraListInvoices(env, {
+      environment,
+      state: "PAID",
+      start: isoDateOffset(-CORA_RECONCILE_PAST_DAYS),
+      end: isoDateOffset(CORA_RECONCILE_FUTURE_DAYS),
+      page: String(page),
+      perPage: String(CORA_RECONCILE_PAGE_SIZE)
+    });
+    calls++;
+    const items = result.data || result.items || result.invoices || [];
+    let added = 0;
+    for (const item of items) {
+      const id = item.id || item.invoice_id || item.invoiceId;
+      if (id && !paidItems.has(id)) {
+        paidItems.set(id, item);
+        added++;
+      }
+    }
+    if (items.length === 0 || added === 0) {
+      complete = true;
+      break;
+    }
+  }
+  summary.listed = paidItems.size;
+  summary.complete = complete;
+
+  // 2. Dá baixa só no que ainda não foi tratado.
+  const affectedStudents = new Set();
+  let changed = false;
+  for (const [id, item] of paidItems) {
+    if (known.has(id)) continue;
+    summary.newPaid++;
+    // Cada baixa custa até 5 chamadas (+2 por aluno afetado no fim): guarda margem.
+    if (calls >= CORA_RECONCILE_CALL_BUDGET - 7) {
+      summary.deferred++;
+      continue;
+    }
+
+    try {
+      const existing = await getFirestoreDocument(env, FINANCIAL_PAYMENTS_COLLECTION, id);
+      calls++;
+
+      if (existing && PAID_PAYMENT_STATUSES.includes(existing.status)) {
+        known.add(id);
+        changed = true;
+        summary.alreadyOk++;
+        continue;
+      }
+
+      const listed = normalizeCoraPayment(item);
+      const paymentDate = String(listed.paymentDate || new Date().toISOString()).slice(0, 10);
+      let studentId = existing?.studentId || "";
+
+      if (existing && studentId) {
+        // Já está no cache: muda só a baixa. NÃO regrava descrição/código, que a listagem
+        // da Cora não traz e que o Deep Sync usa para casar a fatura com o aluno.
+        await patchFirestoreDocument(env, FINANCIAL_PAYMENTS_COLLECTION, id, {
+          status: "RECEIVED",
+          paymentDate,
+          webhookEvent: "CORA_RECONCILE",
+          lastUpdate: new Date().toISOString()
+        });
+        calls++;
+      } else {
+        // Fatura que o cache nunca viu (ex.: gerada fora do sistema): busca o detalhe para
+        // recuperar o código e achar o aluno.
+        const full = await coraGetPayment(env, id, environment);
+        calls++;
+        studentId = inferRegistrationIdFromExternalReference(full.externalReference);
+        if (studentId) {
+          const registration = await getFirestoreDocument(env, REGISTRATIONS_COLLECTION, studentId);
+          calls++;
+          if (!registration) studentId = "";
+        }
+        if (!studentId) {
+          known.add(id);
+          changed = true;
+          summary.unresolved++;
+          continue;
+        }
+        await savePaymentFromWebhook(env, { ...full, status: "RECEIVED", paymentDate }, studentId, "CORA_RECONCILE");
+        calls++;
+      }
+
+      known.add(id);
+      changed = true;
+      affectedStudents.add(studentId);
+      summary.updated++;
+    } catch (err) {
+      console.error(`[CoraReconcile] Falha na fatura ${id}:`, err.message);
+    }
+  }
+
+  // 3. Recalcula o resumo (status/atraso) uma vez por aluno afetado.
+  for (const studentId of affectedStudents) {
+    try {
+      const payments = await listPaymentsByStudent(env, studentId);
+      await updateRegistrationFinancialSummary(env, studentId, calculateFinancialStatusFromPayments(payments));
+      summary.students++;
+    } catch (err) {
+      console.error(`[CoraReconcile] Falha recalculando ${studentId}:`, err.message);
+    }
+  }
+
+  // 4. Guarda os IDs tratados. Com a listagem completa, descarta os que saíram da janela.
+  if (complete) {
+    for (const id of known) if (!paidItems.has(id)) { known.delete(id); changed = true; }
+  }
+  if (changed) {
+    await env.RAE_STORAGE.put(CORA_RECONCILE_KV_KEY, JSON.stringify([...known]));
+  }
+
+  console.log("[CoraReconcile]", JSON.stringify(summary));
+  return summary;
 }
 
 function normalizeCurrencyValue(value) {
@@ -2716,7 +2892,8 @@ function inferRegistrationIdFromExternalReference(externalReference) {
   const last = parts[parts.length - 1];
   if (/^\d{10,}$/.test(last)) parts.pop();
   const marker = parts[parts.length - 1];
-  if (marker === "MATRICULA" || /^\d+$/.test(marker)) parts.pop();
+  // MATRICULA, número da parcela, ou referência de mês gerada por monthlyCharges (SET2026, OUT2026...).
+  if (marker === "MATRICULA" || /^\d+$/.test(marker) || /^[A-Z]{3}\d{4}$/.test(marker)) parts.pop();
   return parts.join("_");
 }
 
