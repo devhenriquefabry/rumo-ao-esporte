@@ -1661,9 +1661,12 @@ async function syncStudentPayments(env, registrationId, cpf) {
 const CORA_RECONCILE_CRON = "*/3 * * * *";
 const CORA_RECONCILE_KV_KEY = "cora:reconcile:paid-ids";
 const CORA_RECONCILE_PAGE_SIZE = 50;
-const CORA_RECONCILE_MAX_PAGES = 4;
-const CORA_RECONCILE_PAST_DAYS = 120;
-const CORA_RECONCILE_FUTURE_DAYS = 45;
+// Janela por vencimento. Na 1ª execução real a Cora devolveu 200+ pagas em 165 dias e 4 páginas
+// não bastavam: o que ficasse depois do teto nunca seria reconciliado. 60 dias para trás cobre
+// pagamento atrasado recente; 30 à frente cobre quem paga adiantado.
+const CORA_RECONCILE_MAX_PAGES = 8;
+const CORA_RECONCILE_PAST_DAYS = 60;
+const CORA_RECONCILE_FUTURE_DAYS = 30;
 // Plano gratuito: 50 subrequisições por invocação. Paramos com folga.
 const CORA_RECONCILE_CALL_BUDGET = 40;
 const PAID_PAYMENT_STATUSES = ["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH", "DONE"];
