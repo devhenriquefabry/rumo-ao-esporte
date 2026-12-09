@@ -8,6 +8,7 @@ import {
     paymentMethodLabel,
     type ManualSettlementInput,
 } from '../../src/utils/manualSettlement';
+import { settlePayment, type SettleDeps } from '../../src/utils/manualSettlementService';
 
 // ---- parseMoney
 assert.equal(parseMoney('1.234,56'), 1234.56);
@@ -93,5 +94,59 @@ assert.equal(
     paymentMethodLabel({ billingType: 'BOLETO', status: 'RECEIVED_IN_CASH', manualSettlement: { forma: 'PIX_DIRETO' } }),
     'Pix direto na conta da associação'
 );
+
+
+// ---- settlePayment (ordem e falhas), com dependências falsas
+function fakeDeps(over: Partial<SettleDeps> = {}) {
+    const calls: string[] = [];
+    const deps: SettleDeps = {
+        getProviderStatus: async () => { calls.push('getProviderStatus'); return 'PENDING'; },
+        getExistingSettlement: async () => { calls.push('getExistingSettlement'); return null; },
+        saveSettlement: async () => { calls.push('saveSettlement'); },
+        cancelInProvider: async () => { calls.push('cancelInProvider'); },
+        markCancelResult: async (_id, okc) => { calls.push(`markCancelResult(${okc})`); },
+        updateCachedPayment: async () => { calls.push('updateCachedPayment'); },
+        ...over,
+    };
+    return { deps, calls };
+}
+const args = { payment: cobranca, input: ok, operator: op, studentId: 'stu1', today: TODAY, nowIso: '2026-12-08T10:00:00.000Z' };
+
+{ // caminho feliz
+    const { deps, calls } = fakeDeps();
+    const r = await settlePayment(deps, args);
+    assert.deepEqual(calls, ['getProviderStatus', 'getExistingSettlement', 'saveSettlement', 'cancelInProvider', 'markCancelResult(true)', 'updateCachedPayment']);
+    assert.equal(r.coraCancelError, null);
+    assert.equal(r.settlement.coraCancelado, true);
+}
+for (const st of ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH']) { // já paga no provedor
+    const { deps, calls } = fakeDeps({ getProviderStatus: async () => st });
+    await assert.rejects(() => settlePayment(deps, args), /já está paga/);
+    assert.ok(!calls.includes('saveSettlement'));
+}
+{ // já possui baixa
+    const { deps, calls } = fakeDeps({ getExistingSettlement: async () => s });
+    await assert.rejects(() => settlePayment(deps, args), /já possui baixa/);
+    assert.ok(!calls.includes('saveSettlement'));
+}
+{ // falha no cancelamento não perde a baixa
+    const { deps, calls } = fakeDeps({ cancelInProvider: async () => { throw new Error('422 x'); } });
+    const r = await settlePayment(deps, args);
+    assert.ok(calls.includes('saveSettlement'));
+    assert.ok(calls.includes('markCancelResult(false)'));
+    assert.ok(calls.includes('updateCachedPayment'));
+    assert.equal(r.coraCancelError, '422 x');
+    assert.equal(r.settlement.coraCancelado, false);
+}
+{ // entrada inválida: nenhuma dependência é chamada
+    const { deps, calls } = fakeDeps();
+    await assert.rejects(() => settlePayment(deps, { ...args, input: { ...ok, motivo: '' } }), /motivo/i);
+    assert.deepEqual(calls, []);
+}
+{ // não consegue consultar o provedor: segue em frente
+    const { deps, calls } = fakeDeps({ getProviderStatus: async () => null });
+    await settlePayment(deps, args);
+    assert.ok(calls.includes('saveSettlement'));
+}
 
 console.log('baixa-manual: OK');

@@ -1,0 +1,69 @@
+// Orquestração da baixa manual. Sem imports de Firebase: as dependências são injetadas
+// (ver manualSettlementStore.ts) para que a ordem das operações seja testável em Node.
+import {
+    buildSettlement,
+    settlementPaymentFields,
+    validateSettlementInput,
+    type ManualSettlement,
+    type ManualSettlementInput,
+} from './manualSettlement';
+
+export interface SettleDeps {
+    getProviderStatus(paymentId: string): Promise<string | null>;
+    getExistingSettlement(paymentId: string): Promise<ManualSettlement | null>;
+    saveSettlement(s: ManualSettlement): Promise<void>;
+    cancelInProvider(paymentId: string): Promise<void>;
+    markCancelResult(paymentId: string, ok: boolean, error: string | null): Promise<void>;
+    updateCachedPayment(paymentId: string, fields: Record<string, unknown>): Promise<void>;
+}
+
+export interface SettleArgs {
+    payment: any;
+    input: ManualSettlementInput;
+    operator: { nome: string; email: string };
+    studentId: string;
+    today: string; // YYYY-MM-DD
+    nowIso: string;
+}
+
+export interface SettleResult {
+    settlement: ManualSettlement;
+    coraCancelError: string | null;
+}
+
+const PAID_STATUSES = ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'PAID', 'DONE'];
+
+/**
+ * Ordem: valida → confere status no provedor → recusa baixa duplicada → GRAVA a baixa →
+ * cancela no provedor (falha vira aviso, nunca perde a baixa) → atualiza o cache.
+ */
+export async function settlePayment(deps: SettleDeps, args: SettleArgs): Promise<SettleResult> {
+    const invalid = validateSettlementInput(args.input, args.today);
+    if (invalid) throw new Error(invalid);
+
+    const providerStatus = await deps.getProviderStatus(args.payment.id);
+    if (providerStatus && PAID_STATUSES.includes(providerStatus.toUpperCase())) {
+        throw new Error('Esta cobrança já está paga no banco. Atualize a tela e confira antes de dar baixa.');
+    }
+
+    if (await deps.getExistingSettlement(args.payment.id)) {
+        throw new Error('Esta cobrança já possui baixa manual.');
+    }
+
+    const settlement = buildSettlement(args.payment, args.input, args.operator, args.studentId, args.nowIso);
+    await deps.saveSettlement(settlement);
+
+    let coraCancelError: string | null = null;
+    try {
+        await deps.cancelInProvider(args.payment.id);
+    } catch (e: any) {
+        coraCancelError = e?.message || 'Falha ao cancelar a cobrança no banco.';
+    }
+    settlement.coraCancelado = coraCancelError === null;
+    settlement.coraCancelError = coraCancelError;
+    await deps.markCancelResult(args.payment.id, settlement.coraCancelado, coraCancelError);
+
+    await deps.updateCachedPayment(args.payment.id, settlementPaymentFields(settlement));
+
+    return { settlement, coraCancelError };
+}
