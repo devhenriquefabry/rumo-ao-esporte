@@ -18,6 +18,14 @@ export interface SettleDeps {
     removeSettlement(paymentId: string): Promise<void>;
 }
 
+/** O banco não respondeu o status da cobrança: o admin pode seguir, mas precisa confirmar. */
+export class StatusUnconfirmedError extends Error {
+    constructor() {
+        super('Não foi possível confirmar a situação da cobrança no banco.');
+        this.name = 'StatusUnconfirmedError';
+    }
+}
+
 export interface SettleArgs {
     payment: any;
     input: ManualSettlementInput;
@@ -25,6 +33,8 @@ export interface SettleArgs {
     studentId: string;
     today: string; // YYYY-MM-DD
     nowIso: string;
+    /** Segue mesmo sem conseguir consultar o status no banco (confirmado pelo admin). */
+    allowUnconfirmedStatus?: boolean;
 }
 
 export interface SettleResult {
@@ -43,10 +53,8 @@ export async function settlePayment(deps: SettleDeps, args: SettleArgs): Promise
     if (invalid) throw new Error(invalid);
 
     const providerStatus = await deps.getProviderStatus(args.payment.id);
-    if (!providerStatus) {
-        throw new Error('Não foi possível confirmar a situação da cobrança no banco. Verifique a conexão e tente novamente.');
-    }
-    if (PAID_STATUSES.includes(providerStatus.toUpperCase())) {
+    if (!providerStatus && !args.allowUnconfirmedStatus) throw new StatusUnconfirmedError();
+    if (providerStatus && PAID_STATUSES.includes(providerStatus.toUpperCase())) {
         throw new Error('Esta cobrança já está paga no banco. Atualize a tela e confira antes de dar baixa.');
     }
 

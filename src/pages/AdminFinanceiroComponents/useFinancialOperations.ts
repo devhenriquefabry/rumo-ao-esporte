@@ -9,7 +9,7 @@ import { useLoading } from '../../components/LoadingService';
 import { SyncService } from '../../utils/SyncService';
 import { syncStudentFinancialData } from '../../utils/financialSync';
 import { validateCPF } from '../../utils/cpfUtils';
-import { settlePayment, type SettleResult } from '../../utils/manualSettlementService';
+import { settlePayment, StatusUnconfirmedError, type SettleResult } from '../../utils/manualSettlementService';
 import { createSettleDeps } from '../../utils/manualSettlementStore';
 import { todayLocal, type ManualSettlementInput } from '../../utils/manualSettlement';
 import {
@@ -720,14 +720,25 @@ export const useFinancialOperations = ({ workerUrl, setRegistrations, operator }
         if (!reg) return null;
         setLoadingOverlay(true, 'Registrando baixa...');
         try {
-            const result = await settlePayment(createSettleDeps(workerUrl, paymentConfig), {
+            const settleArgs = {
                 payment: paymentObj,
                 input,
                 operator: operator ?? { nome: 'Administrador', email: '' },
                 studentId: reg.id,
                 today: todayLocal(),
                 nowIso: new Date().toISOString()
-            });
+            };
+            const deps = createSettleDeps(workerUrl, paymentConfig);
+            let result: SettleResult;
+            try {
+                result = await settlePayment(deps, settleArgs);
+            } catch (e) {
+                if (!(e instanceof StatusUnconfirmedError)) throw e;
+                setLoadingOverlay(false);
+                if (!window.confirm("Não foi possível consultar o banco para confirmar se esta cobrança já foi paga.\n\nSe o responsável já pagou o boleto, haverá pagamento em duplicidade.\n\nDar baixa mesmo assim?")) return null;
+                setLoadingOverlay(true, 'Registrando baixa...');
+                result = await settlePayment(deps, { ...settleArgs, allowUnconfirmedStatus: true });
+            }
             // fetchHistory(forceRefresh) já faz a sincronização que reaplica a baixa.
             await fetchHistory(reg, true);
             return result;

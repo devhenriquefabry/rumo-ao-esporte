@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { PaymentCard } from './PaymentCard';
 import { ManualSettlementModal } from './admin/ManualSettlementModal';
 import { useAdminPermissions } from '../hooks/useAdminPermissions';
-import { settlePayment } from '../utils/manualSettlementService';
+import { settlePayment, StatusUnconfirmedError } from '../utils/manualSettlementService';
 import { createSettleDeps } from '../utils/manualSettlementStore';
 import { applySettlementsOverlay, todayLocal, type ManualSettlementInput } from '../utils/manualSettlement';
 import { getSettlementsByStudent } from '../utils/manualSettlementStore';
@@ -136,14 +136,23 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
 
     const handleManualSettlement = async (paymentObj: any, input: ManualSettlementInput) => {
         try {
-            const result = await settlePayment(createSettleDeps(workerUrl, paymentConfig), {
+            const settleArgs = {
                 payment: paymentObj,
                 input,
                 operator: { nome: adminUser?.nome || 'Administrador', email: adminUser?.email || '' },
                 studentId: id,
                 today: todayLocal(),
                 nowIso: new Date().toISOString()
-            });
+            };
+            const deps = createSettleDeps(workerUrl, paymentConfig);
+            let result: Awaited<ReturnType<typeof settlePayment>>;
+            try {
+                result = await settlePayment(deps, settleArgs);
+            } catch (e) {
+                if (!(e instanceof StatusUnconfirmedError)) throw e;
+                if (!window.confirm("Não foi possível consultar o banco para confirmar se esta cobrança já foi paga.\n\nSe o responsável já pagou o boleto, haverá pagamento em duplicidade.\n\nDar baixa mesmo assim?")) return null;
+                result = await settlePayment(deps, { ...settleArgs, allowUnconfirmedStatus: true });
+            }
             // Recalcula o status financeiro da matrícula (lista do financeiro e relatórios).
             const reg = allRegistrations.find((r: any) => r.id === id);
             try {

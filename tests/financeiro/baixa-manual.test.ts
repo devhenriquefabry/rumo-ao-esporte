@@ -8,7 +8,7 @@ import {
     paymentMethodLabel,
     type ManualSettlementInput,
 } from '../../src/utils/manualSettlement';
-import { settlePayment, type SettleDeps } from '../../src/utils/manualSettlementService';
+import { settlePayment, StatusUnconfirmedError, type SettleDeps } from '../../src/utils/manualSettlementService';
 
 // ---- parseMoney
 assert.equal(parseMoney('1.234,56'), 1234.56);
@@ -146,8 +146,14 @@ for (const st of ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH']) { // já paga no
 }
 { // não consegue confirmar o status no banco: aborta sem gravar baixa
     const { deps, calls } = fakeDeps({ getProviderStatus: async () => null });
-    await assert.rejects(() => settlePayment(deps, args), /não foi possível confirmar/i);
+    await assert.rejects(() => settlePayment(deps, args), (e: unknown) => e instanceof StatusUnconfirmedError && /não foi possível confirmar/i.test((e as Error).message));
     assert.ok(!calls.includes('saveSettlement'));
+}
+{ // mesmo sem confirmar o status, o admin pode seguir explicitamente (ex.: cobrança antiga do Asaas)
+    const { deps, calls } = fakeDeps({ getProviderStatus: async () => null });
+    const r = await settlePayment(deps, { ...args, allowUnconfirmedStatus: true });
+    assert.ok(calls.includes('saveSettlement'));
+    assert.equal(r.settlement.paymentId, cobranca.id);
 }
 { // paga no banco entre a checagem e o cancelamento: remove a baixa e avisa
     let n = 0;
