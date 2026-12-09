@@ -60,6 +60,7 @@ export default function AdminFinanceiro() {
         generateBatchCarnet,
         handleReceiveInCash,
         handleManualSettlement,
+        handleRegisterDirectPayment,
         handleSmartSync: handleSmartSyncBase,
         handleGlobalSync: handleGlobalSyncBase,
         paymentConfig
@@ -504,6 +505,7 @@ export default function AdminFinanceiro() {
                 handleRestoreDiscount={handleRestoreDiscount}
                 handleReceiveInCash={handleReceiveInCash}
                 handleManualSettlement={handleManualSettlement}
+                handleRegisterDirectPayment={handleRegisterDirectPayment}
                 paymentProvider={paymentConfig.provider}
                 readOnly={!canEdit}
             />

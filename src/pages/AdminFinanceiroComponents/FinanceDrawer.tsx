@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
+import { X, ChevronDown, ChevronUp, RefreshCw, ShieldCheck } from 'lucide-react';
 import type { StudentData } from '../../utils/financialTypes';
 import type { Plan } from '../../utils/planService';
 import { PaymentCard } from '../../components/PaymentCard';
@@ -8,8 +8,9 @@ import { PaymentEditModal } from './PaymentEditModal';
 import { DueDateModal } from './DueDateModal';
 import { CashPaymentModal } from './CashPaymentModal';
 import { ManualSettlementModal } from '../../components/admin/ManualSettlementModal';
-import type { ManualSettlementInput } from '../../utils/manualSettlement';
-import type { SettleResult } from '../../utils/manualSettlementService';
+import { DirectPaidPaymentModal } from '../../components/admin/DirectPaidPaymentModal';
+import type { DirectPaymentInput, ManualSettlementInput } from '../../utils/manualSettlement';
+import type { RegisterDirectPaymentResult, SettleResult } from '../../utils/manualSettlementService';
 import type { CarnetPricingChoice, CarnetPricingMode } from './useFinancialOperations';
 
 type PricingAction =
@@ -36,6 +37,7 @@ interface FinanceDrawerProps {
     handleRestoreDiscount: (id: string, reg: StudentData | null) => Promise<void>;
     handleReceiveInCash: (paymentObj: any, value: number, reg: StudentData | null) => Promise<void>;
     handleManualSettlement: (paymentObj: any, input: ManualSettlementInput, reg: StudentData | null) => Promise<SettleResult | null>;
+    handleRegisterDirectPayment: (input: DirectPaymentInput, reg: StudentData | null) => Promise<RegisterDirectPaymentResult | null>;
     /** Provedor ativo: com 'cora' o botão vira "Dar baixa" (cancela o boleto e gera recibo). */
     paymentProvider?: 'asaas' | 'cora';
     readOnly?: boolean;
@@ -59,6 +61,7 @@ export function FinanceDrawer({
     handleRestoreDiscount,
     handleReceiveInCash,
     handleManualSettlement,
+    handleRegisterDirectPayment,
     paymentProvider,
     readOnly
 }: FinanceDrawerProps) {
@@ -102,8 +105,14 @@ export function FinanceDrawer({
     const [editingPayment, setEditingPayment] = useState<any | null>(null);
     const [editingDueDateId, setEditingDueDateId] = useState<string | null>(null);
     const [cashPayment, setCashPayment] = useState<any | null>(null);
+    const [showDirectPaidModal, setShowDirectPaidModal] = useState(false);
 
     if (!registration) return null;
+
+    const currentPlan = plans.find(p => p.id === registration.planId)
+        || plans.find(p => p.active && (p.modalidade || '').toLowerCase() === (registration.modalidade || '').toLowerCase());
+    const defaultMonthlyValue = ((currentPlan?.valores?.mensalidade?.aposVencimento ?? currentPlan?.valor ?? 0) / 100) || undefined;
+    const defaultPaymentDay = registration.paymentDay || currentPlan?.paymentDay || 10;
 
     // Handlers
     const onMigrate = async () => {
@@ -492,6 +501,20 @@ export function FinanceDrawer({
                                             <RefreshCw size={18} className={isCreatingCharge ? 'spin' : ''} />
                                             {isCreatingCharge ? 'GERANDO COBRANÇA...' : 'GERAR LANÇAMENTO NA CORA'}
                                         </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowDirectPaidModal(true)}
+                                            style={{
+                                                width: '100%', padding: '12px 14px', background: '#f0fdf4', color: '#15803d',
+                                                border: '1.5px dashed #86efac', borderRadius: '8px', fontWeight: 800,
+                                                fontSize: '0.78rem', cursor: 'pointer', display: 'flex', alignItems: 'center',
+                                                justifyContent: 'center', gap: '8px'
+                                            }}
+                                        >
+                                            <ShieldCheck size={16} />
+                                            JÁ FOI PAGO FORA DO BANCO? REGISTRAR SÓ NO HISTÓRICO (SEM PIX/BOLETO)
+                                        </button>
                                     </div>
                                 )}
                             </div>
@@ -499,8 +522,8 @@ export function FinanceDrawer({
 
                         {/* SECTION 3: HISTORY */}
                         <div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px', flexWrap: 'wrap', gap: '10px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                     <h3 style={{ fontSize: '0.85rem', color: '#00a63a', fontWeight: '900', margin: 0, textTransform: 'uppercase' }}>
                                         Histórico Financeiro
                                     </h3>
@@ -509,6 +532,18 @@ export function FinanceDrawer({
                                     </button>
                                     {!readOnly && (
                                         <>
+                                            <button
+                                                onClick={() => setShowDirectPaidModal(true)}
+                                                title="Gravar pagamento já recebido apenas no sistema, sem gerar boleto nem Pix no banco"
+                                                style={{
+                                                    fontSize: '0.68rem', padding: '5px 10px', borderRadius: '6px',
+                                                    background: '#16a34a', color: '#fff', border: 'none',
+                                                    fontWeight: '800', cursor: 'pointer',
+                                                    display: 'inline-flex', alignItems: 'center', gap: '5px'
+                                                }}
+                                            >
+                                                <ShieldCheck size={13} /> + REGISTRAR PAGO (SEM BANCO)
+                                            </button>
                                             <button
                                                 onClick={() => handleDeleteAllPayments(registration)}
                                                 style={{ fontSize: '0.65rem', padding: '4px 8px', borderRadius: '6px', background: '#fff0f0', color: '#00a63a', border: '1px solid #fee2e2', fontWeight: '800', cursor: 'pointer' }}
@@ -746,6 +781,21 @@ export function FinanceDrawer({
                         handleReceiveInCash(cashPayment, value, registration);
                         setCashPayment(null);
                     }
+                }}
+            />
+            <DirectPaidPaymentModal
+                isOpen={showDirectPaidModal}
+                studentName={registration.alunos?.[0]?.nome || registration.responsavel?.nome || ''}
+                modality={registration.modalidade}
+                responsibleName={registration.responsavel?.nome || ''}
+                defaultMonthlyValue={defaultMonthlyValue}
+                defaultPaymentDay={defaultPaymentDay}
+                existingPayments={paymentHistory}
+                onClose={() => setShowDirectPaidModal(false)}
+                onConfirm={async (input) => {
+                    const res = await handleRegisterDirectPayment(input, registration);
+                    if (res) setShowPaid(true);
+                    return res;
                 }}
             />
         </div >

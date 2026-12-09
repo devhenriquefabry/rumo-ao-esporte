@@ -2,7 +2,7 @@ import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, 
 import { db } from '../firebase';
 import { withPaymentProviderQuery, type PaymentProviderConfig } from './paymentProviderConfig';
 import type { ManualSettlement } from './manualSettlement';
-import type { SettleDeps } from './manualSettlementService';
+import type { DirectPaymentDeps, DirectPaymentManageDeps, SettleDeps } from './manualSettlementService';
 
 import { SETTLEMENTS_COLLECTION, saveSettlementOnce } from './manualSettlementTx';
 
@@ -19,6 +19,38 @@ export async function getSettlementsForPayments(paymentIds: string[]): Promise<M
     const ids = Array.from(new Set(paymentIds.filter(Boolean)));
     const snaps = await Promise.all(ids.map(id => getDoc(doc(db, SETTLEMENTS_COLLECTION, id))));
     return snaps.filter(sn => sn.exists()).map(sn => sn.data() as ManualSettlement);
+}
+
+export function createDirectPaymentDeps(): DirectPaymentDeps {
+    return {
+        async saveSettlement(s) {
+            await saveSettlementOnce(db, s);
+        },
+        async saveCachedPayment(paymentId, payment) {
+            await setDoc(doc(db, PAYMENTS_COLLECTION, paymentId), { ...payment, lastUpdate: new Date().toISOString() }, { merge: true });
+        },
+    };
+}
+
+export function createDirectPaymentManageDeps(): DirectPaymentManageDeps {
+    return {
+        async getExistingSettlement(paymentId) {
+            const snap = await getDoc(doc(db, SETTLEMENTS_COLLECTION, paymentId));
+            return snap.exists() ? (snap.data() as ManualSettlement) : null;
+        },
+        async updateSettlement(paymentId, patch) {
+            await updateDoc(doc(db, SETTLEMENTS_COLLECTION, paymentId), patch);
+        },
+        async updateCachedPayment(paymentId, patch) {
+            await setDoc(doc(db, PAYMENTS_COLLECTION, paymentId), { ...patch, lastUpdate: new Date().toISOString() }, { merge: true });
+        },
+        async removeSettlement(paymentId) {
+            await deleteDoc(doc(db, SETTLEMENTS_COLLECTION, paymentId));
+        },
+        async removeCachedPayment(paymentId) {
+            await deleteDoc(doc(db, PAYMENTS_COLLECTION, paymentId));
+        },
+    };
 }
 
 export function createSettleDeps(workerUrl: string, config: PaymentProviderConfig): SettleDeps {

@@ -1,9 +1,14 @@
 // Orquestração da baixa manual. Sem imports de Firebase: as dependências são injetadas
 // (ver manualSettlementStore.ts) para que a ordem das operações seja testável em Node.
 import {
+    buildDirectSettlement,
     buildSettlement,
+    directSettlementToPayment,
+    isDirectHistoricalPayment,
     settlementPaymentFields,
+    validateDirectPaymentInput,
     validateSettlementInput,
+    type DirectPaymentInput,
     type ManualSettlement,
     type ManualSettlementInput,
 } from './manualSettlement';
@@ -84,4 +89,98 @@ export async function settlePayment(deps: SettleDeps, args: SettleArgs): Promise
     await deps.updateCachedPayment(args.payment.id, settlementPaymentFields(settlement));
 
     return { settlement, coraCancelError };
+}
+
+export interface DirectPaymentDeps {
+    saveSettlement(s: ManualSettlement): Promise<void>;
+    saveCachedPayment(paymentId: string, payment: Record<string, unknown>): Promise<void>;
+}
+
+export interface RegisterDirectPaymentArgs {
+    input: DirectPaymentInput;
+    target: { studentId: string; studentName: string; modality?: string };
+    operator: { nome: string; email: string };
+    today: string; // YYYY-MM-DD
+    nowIso: string;
+    nonce?: string;
+}
+
+export interface RegisterDirectPaymentResult {
+    settlement: ManualSettlement;
+    payment: Record<string, any>;
+}
+
+/**
+ * Registra um pagamento já quitado apenas no histórico do sistema, sem criar boleto/Pix no banco.
+ * Ordem: valida → grava na coleção de baixas (fonte da verdade) → grava no cache financial_payments.
+ */
+export async function registerDirectPayment(
+    deps: DirectPaymentDeps,
+    args: RegisterDirectPaymentArgs
+): Promise<RegisterDirectPaymentResult> {
+    const invalid = validateDirectPaymentInput(args.input, args.today);
+    if (invalid) throw new Error(invalid);
+
+    const settlement = buildDirectSettlement(args.input, args.target, args.operator, args.nowIso, args.nonce);
+    const payment = directSettlementToPayment(settlement);
+
+    await deps.saveSettlement(settlement);
+    await deps.saveCachedPayment(settlement.paymentId, payment);
+
+    return { settlement, payment };
+}
+
+export interface DirectPaymentManageDeps {
+    getExistingSettlement(paymentId: string): Promise<ManualSettlement | null>;
+    updateSettlement(paymentId: string, patch: Record<string, unknown>): Promise<void>;
+    updateCachedPayment(paymentId: string, patch: Record<string, unknown>): Promise<void>;
+    removeSettlement(paymentId: string): Promise<void>;
+    removeCachedPayment(paymentId: string): Promise<void>;
+}
+
+/** Remove um registro direto do histórico (somente registros sem cobrança no banco). */
+export async function deleteDirectPayment(deps: DirectPaymentManageDeps, paymentId: string): Promise<void> {
+    const existing = await deps.getExistingSettlement(paymentId);
+    if (existing && !isDirectHistoricalPayment(existing)) {
+        throw new Error('Esta baixa está vinculada a uma cobrança do banco e não pode ser removida por aqui.');
+    }
+    if (!existing && !String(paymentId || '').startsWith('hist_')) {
+        throw new Error('Registro histórico não encontrado.');
+    }
+    await deps.removeSettlement(paymentId);
+    await deps.removeCachedPayment(paymentId);
+}
+
+/** Atualiza descrição, valor e vencimento de um registro direto do histórico (sem tocar no banco). */
+export async function updateDirectPayment(
+    deps: DirectPaymentManageDeps,
+    paymentId: string,
+    patch: { description: string; value: number; dueDate: string }
+): Promise<void> {
+    const existing = await deps.getExistingSettlement(paymentId);
+    if (!existing || !isDirectHistoricalPayment(existing)) {
+        throw new Error('Somente registros lançados diretamente no histórico podem ser editados localmente.');
+    }
+    const cleanDescription = String(patch.description ?? '').trim();
+    if (!cleanDescription) throw new Error('Informe a descrição do lançamento.');
+    if (typeof patch.value !== 'number' || !Number.isFinite(patch.value) || patch.value <= 0) {
+        throw new Error('Informe um valor válido maior que zero.');
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(patch.dueDate ?? ''))) {
+        throw new Error('Informe uma data de vencimento válida.');
+    }
+
+    await deps.updateSettlement(paymentId, {
+        'snapshot.description': cleanDescription,
+        'snapshot.value': patch.value,
+        'snapshot.dueDate': patch.dueDate,
+        valorRecebido: patch.value,
+    });
+    await deps.updateCachedPayment(paymentId, {
+        description: cleanDescription,
+        value: patch.value,
+        originalValue: patch.value,
+        totalPaid: patch.value,
+        dueDate: patch.dueDate,
+    });
 }

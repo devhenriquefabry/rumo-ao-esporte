@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { applySettlementsOverlay } from '../utils/manualSettlement';
-import { getSettlementsForPayments } from '../utils/manualSettlementStore';
+import { getSettlementsByStudent, getSettlementsForPayments } from '../utils/manualSettlementStore';
 import { collection, query, getDocs } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import { fetchResponsavelRegistrations, getSessionStudentEmail } from '../utils/responsavelIdentity';
@@ -147,57 +147,69 @@ export default function StudentHome() {
                             });
                         }
 
-                        // 3. Fetch payments for ALL unique responsible CPFs found
-                        if (uniqueCpfs.size > 0) {
-                            try {
-                                const cpfArray = Array.from(uniqueCpfs);
-                                console.log("[DEBUG] StudentHome: Fetching payments for CPFs:", cpfArray);
+                        // 3. Fetch payments for ALL unique responsible CPFs found + manual settlements of these registrations
+                        try {
+                            const cpfArray = Array.from(uniqueCpfs);
+                            console.log("[DEBUG] StudentHome: Fetching payments for CPFs:", cpfArray);
 
-                                const paymentPromises = cpfArray.map(async (cpfStr) => {
-                                    try {
-                                        const cleanCpf = cpfStr.replace(/\D/g, '');
-                                        const custRes = await fetch(`${workerUrl}/customers-by-cpf/${cleanCpf}`);
-                                        const custData = await custRes.json();
+                            const paymentPromises = cpfArray.map(async (cpfStr) => {
+                                try {
+                                    const cleanCpf = cpfStr.replace(/\D/g, '');
+                                    const custRes = await fetch(`${workerUrl}/customers-by-cpf/${cleanCpf}`);
+                                    const custData = await custRes.json();
 
-                                        if (custData.success && custData.customer) {
-                                            const payRes = await fetch(`${workerUrl}/payments?customer=${custData.customer.id}&limit=50`);
-                                            const payData = await payRes.json();
-                                            return payData.data || [];
-                                        }
-                                    } catch (err) {
-                                        console.error(`Error fetching for CPF ${cpfStr}:`, err);
+                                    if (custData.success && custData.customer) {
+                                        const payRes = await fetch(`${workerUrl}/payments?customer=${custData.customer.id}&limit=50`);
+                                        const payData = await payRes.json();
+                                        return payData.data || [];
                                     }
-                                    return [];
-                                });
+                                } catch (err) {
+                                    console.error(`Error fetching for CPF ${cpfStr}:`, err);
+                                }
+                                return [];
+                            });
 
-                                const results = await Promise.all(paymentPromises);
+                            const ownSettlementsPromises = registrationDocs.map(docSnap =>
+                                getSettlementsByStudent(docSnap.id).catch(() => [])
+                            );
 
-                                // Flatten and Deduplicate payments by ID
-                                const allRawPayments = results.flat();
-                                const uniquePaymentsMap = new Map();
-                                allRawPayments.forEach(p => {
-                                    if (p.id) uniquePaymentsMap.set(p.id, p);
-                                });
+                            const [results, ownSettlementsArrays] = await Promise.all([
+                                Promise.all(paymentPromises),
+                                Promise.all(ownSettlementsPromises),
+                            ]);
 
-                                // Baixas manuais (recebido por fora) e faturas canceladas pelo banco.
-                                const settlements = await getSettlementsForPayments(Array.from(uniquePaymentsMap.keys())).catch(() => []);
-                                const mergedPayments = applySettlementsOverlay(
-                                    Array.from(uniquePaymentsMap.values()), settlements, { reinjectStudentId: null }
-                                ).filter((p: any) => !['DELETED', 'REFUNDED', 'REMOVED_BY_RECEIVER'].includes(p.status));
+                            // Flatten and Deduplicate payments by ID
+                            const allRawPayments = results.flat();
+                            const uniquePaymentsMap = new Map();
+                            allRawPayments.forEach(p => {
+                                if (p.id) uniquePaymentsMap.set(p.id, p);
+                            });
 
-                                // Buscar cobranças deste sistema (ARENA2026). Agora trazemos tanto pendentes quanto pagas para checar o "Em Dia"
-                                const allAsaasPayments = mergedPayments
-                                    .filter((p: any) =>
-                                        p.externalReference &&
-                                        (p.externalReference.startsWith('ARENA2026') || p.externalReference.includes('MANUAL_'))
-                                    )
-                                    .sort((a: any, b: any) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
+                            // Baixas manuais (recebido por fora) e registros históricos sem cobrança no banco.
+                            const providerSettlements = await getSettlementsForPayments(Array.from(uniquePaymentsMap.keys())).catch(() => []);
+                            const settlementById = new Map<string, any>();
+                            [...ownSettlementsArrays.flat(), ...providerSettlements].forEach(s => {
+                                if (s?.paymentId) settlementById.set(s.paymentId, s);
+                            });
 
-                                setPendingPayments(allAsaasPayments);
+                            const mergedPayments = applySettlementsOverlay(
+                                Array.from(uniquePaymentsMap.values()),
+                                Array.from(settlementById.values())
+                            ).filter((p: any) => !['DELETED', 'REFUNDED', 'REMOVED_BY_RECEIVER'].includes(p.status));
 
-                            } catch (e) {
-                                console.error('Error fetching payments:', e);
-                            }
+                            // Buscar cobranças deste sistema (ARENA2026). Agora trazemos tanto pendentes quanto pagas para checar o "Em Dia"
+                            const allAsaasPayments = mergedPayments
+                                .filter((p: any) =>
+                                    p.manualSettlement ||
+                                    (p.externalReference &&
+                                        (p.externalReference.startsWith('ARENA2026') || p.externalReference.includes('MANUAL_')))
+                                )
+                                .sort((a: any, b: any) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
+
+                            setPendingPayments(allAsaasPayments);
+
+                        } catch (e) {
+                            console.error('Error fetching payments:', e);
                         }
 
                         // 2. Fetch Turmas (all active for lookup)
@@ -457,8 +469,9 @@ export default function StudentHome() {
                             {allStudents.map(student => {
                                 const studentFullName = student.nome.toUpperCase();
 
-                                // 1. Filter ALL payments related to this student by name
+                                // 1. Filter ALL payments related to this student by name (or direct registration link)
                                 const allStudentPayments = pendingPayments.filter(p => {
+                                    if (p.manualSettlement && p.studentId && student.registrationIds?.includes(p.studentId)) return true;
                                     const desc = (p.description || '').toUpperCase();
                                     const strictNameMatch = desc.includes(studentFullName);
                                     const nameParts = studentFullName.split(' ');
@@ -488,7 +501,8 @@ export default function StudentHome() {
                                             const modPayments = allStudentPayments.filter(p => {
                                                 const desc = (p.description || '').toUpperCase();
                                                 if (!modUpper) return true;
-                                                return desc.includes(`(${modUpper})`) || desc.includes(modUpper);
+                                                if (desc.includes(`(${modUpper})`) || desc.includes(modUpper)) return true;
+                                                return Boolean(p.manualSettlement && displayModalities.length === 1 && student.registrationIds?.includes(p.studentId));
                                             });
 
                                             if (modPayments.length === 0) return null;

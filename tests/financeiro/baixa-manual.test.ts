@@ -2,13 +2,29 @@ import assert from 'node:assert/strict';
 import {
     parseMoney,
     validateSettlementInput,
+    validateDirectPaymentInput,
     receiptNumber,
     buildSettlement,
+    buildDirectSettlement,
+    buildMonthlyDescription,
+    buildDirectExternalReference,
+    directSettlementToPayment,
+    isDirectHistoricalPayment,
     applySettlementsOverlay,
     paymentMethodLabel,
+    type DirectPaymentInput,
     type ManualSettlementInput,
 } from '../../src/utils/manualSettlement';
-import { settlePayment, StatusUnconfirmedError, type SettleDeps } from '../../src/utils/manualSettlementService';
+import {
+    deleteDirectPayment,
+    registerDirectPayment,
+    settlePayment,
+    StatusUnconfirmedError,
+    updateDirectPayment,
+    type DirectPaymentDeps,
+    type DirectPaymentManageDeps,
+    type SettleDeps,
+} from '../../src/utils/manualSettlementService';
 
 // ---- parseMoney
 assert.equal(parseMoney('1.234,56'), 1234.56);
@@ -186,6 +202,126 @@ for (const st of ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH']) { // já paga no
     assert.equal(applySettlementsOverlay([], [s], { reinjectStudentId: 'stuB' }).length, 0);
     assert.equal(applySettlementsOverlay([], [s], { reinjectStudentId: 'stu1' }).length, 1);
     assert.equal(applySettlementsOverlay([], [s], { reinjectStudentId: null }).length, 0);
+}
+
+// ---- registro direto já pago (sem cobrança no banco)
+assert.equal(
+    buildMonthlyDescription('2026-10-10', 'Guilherme Augusto Guedes', 'futebol'),
+    'Mensalidade OUT - GUILHERME AUGUSTO GUEDES (FUTEBOL)'
+);
+assert.equal(
+    buildMonthlyDescription('2026-11-10', 'Guilherme Augusto Guedes'),
+    'Mensalidade NOV - GUILHERME AUGUSTO GUEDES'
+);
+
+const refMensal = buildDirectExternalReference('MENSALIDADE', 'stu1', '2026-10-10', 1700000000000);
+assert.ok(refMensal.startsWith('ARENA2026_HIST_'));
+assert.ok(refMensal.endsWith('_OUT2026'));
+assert.ok(!refMensal.startsWith('MANUAL_'));
+
+const refAvulso = buildDirectExternalReference('AVULSO', 'stu1', '2026-10-10', 1700000000000);
+assert.ok(refAvulso.startsWith('MANUAL_HIST_'));
+
+const directInput: DirectPaymentInput = {
+    tipo: 'MENSALIDADE',
+    descricao: 'Mensalidade OUT - GUILHERME AUGUSTO GUEDES (FUTEBOL)',
+    dueDate: '2026-10-10',
+    forma: 'PIX_DIRETO',
+    motivo: 'Pix enviado direto na conta da Associação',
+    dataRecebimento: '2026-10-10',
+    valor: 50,
+};
+assert.equal(validateDirectPaymentInput(directInput, TODAY), null);
+assert.equal(typeof validateDirectPaymentInput({ ...directInput, descricao: '   ' }, TODAY), 'string');
+assert.equal(typeof validateDirectPaymentInput({ ...directInput, dueDate: '' }, TODAY), 'string');
+assert.equal(typeof validateDirectPaymentInput({ ...directInput, dataRecebimento: '2026-12-09' }, TODAY), 'string');
+assert.equal(typeof validateDirectPaymentInput({ ...directInput, valor: 0 }, TODAY), 'string');
+assert.equal(typeof validateDirectPaymentInput({ ...directInput, motivo: '' }, TODAY), 'string');
+
+const directSettlement = buildDirectSettlement(
+    directInput,
+    { studentId: 'stu1', studentName: 'Guilherme Augusto Guedes', modality: 'futebol' },
+    op,
+    '2026-12-08T15:00:00.000Z',
+    'abc123'
+);
+assert.equal(directSettlement.origem, 'REGISTRO_DIRETO');
+assert.ok(directSettlement.paymentId.startsWith('hist_'));
+assert.ok(directSettlement.reciboNumero.startsWith('RP-20261010-'));
+assert.equal(directSettlement.snapshot.billingType, null);
+assert.equal(directSettlement.snapshot.invoiceUrl, null);
+assert.equal(isDirectHistoricalPayment(directSettlement), true);
+assert.equal(isDirectHistoricalPayment(s), false);
+
+const directPaymentDoc = directSettlementToPayment(directSettlement);
+assert.equal(directPaymentDoc.status, 'RECEIVED_IN_CASH');
+assert.equal(directPaymentDoc.value, 50);
+assert.equal(directPaymentDoc.paymentDate, '2026-10-10');
+assert.equal(directPaymentDoc.dueDate, '2026-10-10');
+assert.equal(directPaymentDoc.manualSettlement.origem, 'REGISTRO_DIRETO');
+assert.equal(isDirectHistoricalPayment(directPaymentDoc), true);
+
+// Sobrevive à sync quando o banco não tem essa cobrança (nunca existiu no Cora)
+const overlaidDirect = applySettlementsOverlay([outra], [directSettlement], { reinjectStudentId: 'stu1' });
+assert.equal(overlaidDirect.length, 2);
+const reinjected = overlaidDirect.find(p => p.id === directSettlement.paymentId)!;
+assert.equal(reinjected.status, 'RECEIVED_IN_CASH');
+assert.equal(reinjected.manualSettlement.origem, 'REGISTRO_DIRETO');
+assert.equal(reinjected.description, directInput.descricao);
+assert.equal(paymentMethodLabel(reinjected), 'Pix direto na conta da associação');
+
+// registerDirectPayment: grava settlement e cache na ordem, sem tocar no banco
+{
+    const calls: string[] = [];
+    const saved: Record<string, any> = {};
+    const deps: DirectPaymentDeps = {
+        saveSettlement: async (st) => { calls.push('saveSettlement'); saved.settlement = st; },
+        saveCachedPayment: async (_id, pay) => { calls.push('saveCachedPayment'); saved.payment = pay; },
+    };
+    const res = await registerDirectPayment(deps, {
+        input: directInput,
+        target: { studentId: 'stu1', studentName: 'Guilherme Augusto Guedes', modality: 'futebol' },
+        operator: op,
+        today: TODAY,
+        nowIso: '2026-12-08T15:00:00.000Z',
+        nonce: 'xyz789',
+    });
+    assert.deepEqual(calls, ['saveSettlement', 'saveCachedPayment']);
+    assert.equal(res.settlement.paymentId, saved.payment.id);
+    assert.equal(res.payment.status, 'RECEIVED_IN_CASH');
+}
+
+// updateDirectPayment & deleteDirectPayment: só permitem registros diretos (recusam baixa vinculada ao banco)
+{
+    const calls: string[] = [];
+    const manageDeps = (existing: any): DirectPaymentManageDeps => ({
+        getExistingSettlement: async () => existing,
+        updateSettlement: async () => { calls.push('updateSettlement'); },
+        updateCachedPayment: async () => { calls.push('updateCachedPayment'); },
+        removeSettlement: async () => { calls.push('removeSettlement'); },
+        removeCachedPayment: async () => { calls.push('removeCachedPayment'); },
+    });
+
+    await updateDirectPayment(manageDeps(directSettlement), directSettlement.paymentId, {
+        description: 'Mensalidade NOV - GUILHERME AUGUSTO GUEDES (FUTEBOL)',
+        value: 55,
+        dueDate: '2026-11-10',
+    });
+    assert.deepEqual(calls, ['updateSettlement', 'updateCachedPayment']);
+
+    await assert.rejects(
+        () => updateDirectPayment(manageDeps(s), s.paymentId, { description: 'X', value: 50, dueDate: '2026-10-10' }),
+        /editados localmente/
+    );
+
+    calls.length = 0;
+    await deleteDirectPayment(manageDeps(directSettlement), directSettlement.paymentId);
+    assert.deepEqual(calls, ['removeSettlement', 'removeCachedPayment']);
+
+    await assert.rejects(
+        () => deleteDirectPayment(manageDeps(s), s.paymentId),
+        /vinculada a uma cobrança do banco/
+    );
 }
 
 console.log('baixa-manual: OK');

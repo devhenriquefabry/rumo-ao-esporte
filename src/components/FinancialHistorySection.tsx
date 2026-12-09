@@ -1,14 +1,14 @@
 import { useCallback, useState, useEffect } from 'react';
-import { ChevronDown, ChevronUp, DollarSign, TrendingUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, DollarSign, ShieldCheck, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { PaymentCard } from './PaymentCard';
 import { ManualSettlementModal } from './admin/ManualSettlementModal';
+import { DirectPaidPaymentModal } from './admin/DirectPaidPaymentModal';
 import { useAdminPermissions } from '../hooks/useAdminPermissions';
-import { settlePayment, StatusUnconfirmedError } from '../utils/manualSettlementService';
-import { createSettleDeps } from '../utils/manualSettlementStore';
-import { applySettlementsOverlay, todayLocal, type ManualSettlementInput } from '../utils/manualSettlement';
-import { getSettlementsByStudent } from '../utils/manualSettlementStore';
-import { syncStudentFinancialData } from '../utils/financialSync';
+import { deleteDirectPayment, registerDirectPayment, settlePayment, StatusUnconfirmedError } from '../utils/manualSettlementService';
+import { createDirectPaymentDeps, createDirectPaymentManageDeps, createSettleDeps, getSettlementsByStudent } from '../utils/manualSettlementStore';
+import { applySettlementsOverlay, isDirectHistoricalPayment, todayLocal, type DirectPaymentInput, type ManualSettlementInput } from '../utils/manualSettlement';
+import { refreshRegistrationStatusFromCache, syncStudentFinancialData } from '../utils/financialSync';
 import {
     DEFAULT_PAYMENT_PROVIDER_CONFIG,
     getPaymentProviderConfig,
@@ -43,6 +43,7 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
     const [paymentConfigLoaded, setPaymentConfigLoaded] = useState(false);
     const { user: adminUser } = useAdminPermissions();
     const [settlingPayment, setSettlingPayment] = useState<any | null>(null);
+    const [showDirectPaidModal, setShowDirectPaidModal] = useState(false);
 
     useEffect(() => {
         let active = true;
@@ -61,46 +62,46 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
     }, []);
 
     const fetchHistory = useCallback(async (config = paymentConfig) => {
-        if (!cpf || !workerUrl) {
-            setHistory([]);
-            setLoading(false);
-            return;
-        }
-
         setLoading(true);
         try {
-            const custRes = await fetch(`${workerUrl}${withPaymentProviderQuery(`/customers-by-cpf/${cpf.replace(/\D/g, '')}`, config)}`);
-            const custData = await custRes.json();
+            let filtered: any[] = [];
 
-            if (custData.success && custData.customer) {
-                const payRes = await fetch(`${workerUrl}${withPaymentProviderQuery(`/payments?customer=${encodeURIComponent(custData.customer.id)}&limit=100`, config)}`);
-                const payData = await payRes.json();
+            if (cpf && workerUrl) {
+                try {
+                    const custRes = await fetch(`${workerUrl}${withPaymentProviderQuery(`/customers-by-cpf/${cpf.replace(/\D/g, '')}`, config)}`);
+                    const custData = await custRes.json();
 
-                // Filtrar apenas cobranças deste sistema (ARENA2026) E desta modalidade específica
-                const relevantModalities = (allRegistrations.length > 0 ? allRegistrations : [{ modalidade: (plans.find(p => p.id === currentPlanId)?.modalidade || '') }])
-                    .map(r => r.modalidade?.toUpperCase())
-                    .filter(Boolean);
+                    if (custData.success && custData.customer) {
+                        const payRes = await fetch(`${workerUrl}${withPaymentProviderQuery(`/payments?customer=${encodeURIComponent(custData.customer.id)}&limit=100`, config)}`);
+                        const payData = await payRes.json();
 
-                const filtered = (payData.data || []).filter((p: any) => {
-                    const desc = (p.description || '').toUpperCase();
+                        // Filtrar apenas cobranças deste sistema (ARENA2026) E desta modalidade específica
+                        const relevantModalities = (allRegistrations.length > 0 ? allRegistrations : [{ modalidade: (plans.find(p => p.id === currentPlanId)?.modalidade || '') }])
+                            .map(r => r.modalidade?.toUpperCase())
+                            .filter(Boolean);
 
-                    // Se houver filtro específico de modalidade (novo comportamento)
-                    if (filterModality) {
-                        const mod = filterModality.toUpperCase();
-                        return desc.includes(`(${mod})`) || desc.includes(mod);
+                        filtered = (payData.data || []).filter((p: any) => {
+                            const desc = (p.description || '').toUpperCase();
+
+                            // Se houver filtro específico de modalidade (novo comportamento)
+                            if (filterModality) {
+                                const mod = filterModality.toUpperCase();
+                                return desc.includes(`(${mod})`) || desc.includes(mod);
+                            }
+
+                            // Fallback para comportamento antigo (filtrar por todas as modalidades do aluno)
+                            if (relevantModalities.length === 0) return true;
+                            return relevantModalities.some(mod => desc.includes(`(${mod})`) || desc.includes(mod));
+                        });
                     }
-
-                    // Fallback para comportamento antigo (filtrar por todas as modalidades do aluno)
-                    if (relevantModalities.length === 0) return true;
-                    return relevantModalities.some(mod => desc.includes(`(${mod})`) || desc.includes(mod));
-                });
-
-                // Baixas manuais (recebido por fora): esta tela lê direto do banco, então reaplica aqui.
-                const settlements = await getSettlementsByStudent(id);
-                setHistory(applySettlementsOverlay(filtered, settlements));
-            } else {
-                setHistory([]);
+                } catch (providerErr) {
+                    console.error('Error fetching provider history:', providerErr);
+                }
             }
+
+            // Baixas manuais e registros históricos sem banco: sempre sobrepõe/reinjeta mesmo sem cliente na Cora.
+            const settlements = await getSettlementsByStudent(id);
+            setHistory(applySettlementsOverlay(filtered, settlements, { reinjectStudentId: id }));
         } catch (error) {
             console.error('Error fetching history:', error);
         } finally {
@@ -170,6 +171,52 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
         }
     };
 
+    const currentReg = allRegistrations.find((r: any) => r.id === id);
+    const currentPlan = plans.find((p: any) => p.id === currentPlanId)
+        || plans.find((p: any) => p.active && (p.modalidade || '').toLowerCase() === (filterModality || currentReg?.modalidade || '').toLowerCase());
+    const studentNameForDirect = currentReg?.alunos?.[0]?.nome || responsibleName || '';
+    const modalityForDirect = filterModality || currentReg?.modalidade || currentPlan?.modalidade || '';
+    const defaultMonthlyValue = ((currentPlan?.valores?.mensalidade?.aposVencimento ?? currentPlan?.valor ?? 0) / 100) || undefined;
+    const defaultPaymentDay = currentReg?.paymentDay || currentPlan?.paymentDay || 10;
+
+    const handleRegisterDirectPayment = async (input: DirectPaymentInput) => {
+        try {
+            const result = await registerDirectPayment(createDirectPaymentDeps(), {
+                input,
+                target: {
+                    studentId: id,
+                    studentName: studentNameForDirect,
+                    modality: modalityForDirect,
+                },
+                operator: { nome: adminUser?.nome || 'Administrador', email: adminUser?.email || '' },
+                today: todayLocal(),
+                nowIso: new Date().toISOString(),
+            });
+            try {
+                await refreshRegistrationStatusFromCache(id);
+            } catch (syncError) {
+                console.error('Registro salvo, mas o recálculo de status falhou:', syncError);
+            }
+            setShowPaid(true);
+            await fetchHistory(paymentConfig);
+            return result;
+        } catch (e: any) {
+            alert(e.message || 'Erro ao gravar pagamento no histórico.');
+            return null;
+        }
+    };
+
+    const handleDeleteDirectPayment = async (paymentId: string) => {
+        if (!window.confirm('Tem certeza que deseja excluir este registro de pagamento do histórico?\n\nNenhuma cobrança no banco será afetada.')) return;
+        try {
+            await deleteDirectPayment(createDirectPaymentManageDeps(), paymentId);
+            await refreshRegistrationStatusFromCache(id);
+            await fetchHistory(paymentConfig);
+        } catch (e: any) {
+            alert(e.message || 'Erro ao excluir registro.');
+        }
+    };
+
     return (
         <div style={{
             marginTop: '20px',
@@ -192,6 +239,20 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
                     <TrendingUp size={20} /> Pagamentos {filterModality && <span style={{ fontSize: '0.8rem', background: '#00a63a', color: '#fff', padding: '2px 8px', borderRadius: '4px', marginLeft: '5px' }}>{filterModality.toUpperCase()}</span>}
                 </h3>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', flex: 1, justifyContent: 'flex-end' }}>
+                    {canEdit && (
+                        <button
+                            onClick={() => setShowDirectPaidModal(true)}
+                            title="Gravar pagamento já recebido apenas no sistema, sem gerar boleto nem Pix no banco"
+                            style={{
+                                background: '#16a34a', color: '#fff', border: 'none',
+                                padding: '8px 12px', borderRadius: '8px', cursor: 'pointer',
+                                display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 'bold',
+                                whiteSpace: 'nowrap', justifyContent: 'center'
+                            }}
+                        >
+                            <ShieldCheck size={14} /> + REGISTRAR PAGO
+                        </button>
+                    )}
                     <button
                         onClick={() => navigate(`/admin/financeiro?regId=${id}`)}
                         style={{
@@ -325,6 +386,7 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
                                 showPaymentMethods={true}
                                 responsibleName={responsibleName}
                                 responsiblePhone={responsiblePhone}
+                                onDelete={canEdit && isDirectHistoricalPayment(p) ? handleDeleteDirectPayment : undefined}
                                 onReceiveInCash={paymentConfig.provider === 'cora' ? (canEdit ? () => setSettlingPayment(p) : undefined) : async () => {
                                     if (!window.confirm(`Confirmar recebimento em DINHEIRO no valor de R$ ${p.value.toFixed(2)}?`)) return;
                                     try {
@@ -411,6 +473,17 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
                 responsibleName={responsibleName}
                 onClose={() => setSettlingPayment(null)}
                 onConfirm={(input) => handleManualSettlement(settlingPayment, input)}
+            />
+            <DirectPaidPaymentModal
+                isOpen={showDirectPaidModal}
+                studentName={studentNameForDirect}
+                modality={modalityForDirect}
+                responsibleName={responsibleName}
+                defaultMonthlyValue={defaultMonthlyValue}
+                defaultPaymentDay={defaultPaymentDay}
+                existingPayments={history}
+                onClose={() => setShowDirectPaidModal(false)}
+                onConfirm={handleRegisterDirectPayment}
             />
         </div>
     );

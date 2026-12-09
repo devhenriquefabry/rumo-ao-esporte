@@ -22,7 +22,7 @@ interface PaymentCardProps {
         externalReference?: string;
         paymentDate?: string | null;
         totalPaid?: number | null;
-        manualSettlement?: { forma: string; motivo: string; reciboNumero: string; criadoPorNome?: string };
+        manualSettlement?: { forma: string; motivo: string; reciboNumero: string; criadoPorNome?: string; origem?: string };
     };
     isCurrentPayment?: boolean;
     isAdmin?: boolean;
@@ -203,6 +203,19 @@ export function PaymentCard({
                                 MANUAL
                             </span>
                         )}
+                        {isAdmin && p.manualSettlement?.origem === 'REGISTRO_DIRETO' && (
+                            <span style={{
+                                fontSize: '0.65rem',
+                                background: '#ecfdf5',
+                                color: '#047857',
+                                padding: '2px 6px',
+                                borderRadius: '4px',
+                                fontWeight: '800',
+                                border: '1px solid #a7f3d0'
+                            }}>
+                                SEM BANCO
+                            </span>
+                        )}
                     </div>
                     <div style={{ fontSize: '0.8rem', color: '#888', marginTop: '4px' }}>
                         Vencimento: {dueDateFormatted}
@@ -224,7 +237,7 @@ export function PaymentCard({
 
             {p.manualSettlement && (
                 <div style={{ fontSize: '0.72rem', color: '#64748b', margin: '-4px 0 8px', lineHeight: 1.4 }}>
-                    Baixa manual: {p.manualSettlement.motivo}
+                    {p.manualSettlement.origem === 'REGISTRO_DIRETO' ? 'Registro no histórico' : 'Baixa manual'}: {p.manualSettlement.motivo}
                     {p.manualSettlement.criadoPorNome ? ` · por ${p.manualSettlement.criadoPorNome}` : ''}
                 </div>
             )}

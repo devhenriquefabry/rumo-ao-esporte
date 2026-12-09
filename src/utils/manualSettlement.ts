@@ -9,6 +9,11 @@ export const MANUAL_METHOD_LABELS: Record<ManualPaymentMethod, string> = {
     OUTRO: 'Outro',
 };
 
+export type ManualSettlementOrigin = 'BAIXA_COBRANCA' | 'REGISTRO_DIRETO';
+export type DirectPaymentKind = 'MENSALIDADE' | 'AVULSO';
+
+export const MONTH_SHORT_LABELS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'] as const;
+
 export interface ManualSettlementInput {
     forma: ManualPaymentMethod;
     motivo: string;
@@ -16,9 +21,17 @@ export interface ManualSettlementInput {
     valor: number;
 }
 
+export interface DirectPaymentInput extends ManualSettlementInput {
+    tipo: DirectPaymentKind;
+    descricao: string;
+    dueDate: string; // YYYY-MM-DD (vencimento de referência)
+}
+
 export interface ManualSettlement {
     paymentId: string;
     studentId: string;
+    /** 'BAIXA_COBRANCA' = baixa de fatura existente no banco; 'REGISTRO_DIRETO' = lançado já pago sem gerar cobrança no banco. */
+    origem?: ManualSettlementOrigin;
     snapshot: {
         value: number;
         dueDate: string;
@@ -71,9 +84,64 @@ export function validateSettlementInput(input: ManualSettlementInput, today: str
     return null;
 }
 
-/** BM-YYYYMMDD-<últimos 6 caracteres do id da cobrança, maiúsculos>. */
-export function receiptNumber(paymentId: string, dataRecebimento: string): string {
-    return `BM-${dataRecebimento.replace(/-/g, '')}-${paymentId.slice(-6).toUpperCase()}`;
+/** Valida os dados de um registro direto já pago (sem cobrança no banco). */
+export function validateDirectPaymentInput(input: DirectPaymentInput, today: string): string | null {
+    if (input.tipo !== 'MENSALIDADE' && input.tipo !== 'AVULSO') return 'Selecione o tipo de lançamento.';
+    if (!String(input.descricao ?? '').trim()) return 'Informe a descrição do lançamento.';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(input.dueDate ?? ''))) return 'Informe a data de vencimento de referência.';
+    return validateSettlementInput(input, today);
+}
+
+/** BM-YYYYMMDD-<últimos 6 caracteres do id da cobrança, maiúsculos> (ou RP- para registro direto). */
+export function receiptNumber(paymentId: string, dataRecebimento: string, prefix: 'BM' | 'RP' = 'BM'): string {
+    return `${prefix}-${dataRecebimento.replace(/-/g, '')}-${paymentId.slice(-6).toUpperCase()}`;
+}
+
+/** Retorna true quando o pagamento foi lançado direto no histórico, sem nunca gerar boleto/Pix no banco. */
+export function isDirectHistoricalPayment(payment: any): boolean {
+    if (!payment) return false;
+    return (
+        payment.manualSettlement?.origem === 'REGISTRO_DIRETO' ||
+        payment.origem === 'REGISTRO_DIRETO' ||
+        String(payment.id || payment.paymentId || '').startsWith('hist_')
+    );
+}
+
+/** Descrição padrão de mensalidade no mesmo formato usado pelo sistema e pelos filtros do portal do aluno. */
+export function buildMonthlyDescription(dueDate: string, studentName: string, modality?: string): string {
+    const monthIndex = Number(String(dueDate || '').slice(5, 7)) - 1;
+    const monthLabel = MONTH_SHORT_LABELS[monthIndex] || 'MES';
+    const cleanName = String(studentName || '').trim().toUpperCase();
+    const cleanMod = String(modality || '').trim().toUpperCase();
+    const base = cleanName ? `Mensalidade ${monthLabel} - ${cleanName}` : `Mensalidade ${monthLabel}`;
+    return cleanMod ? `${base} (${cleanMod})` : base;
+}
+
+/**
+ * Referência externa do registro direto:
+ * - MENSALIDADE: começa com ARENA2026 (portal do aluno) e termina com _MESANO (trava de duplicidade da geração mensal),
+ *   SEM começar com MANUAL_ para entrar nas estatísticas como mensalidade da modalidade.
+ * - AVULSO: começa com MANUAL_HIST_ para entrar como receita manual/avulsa.
+ */
+export function buildDirectExternalReference(
+    tipo: DirectPaymentKind,
+    studentId: string,
+    dueDate: string,
+    nowMs: number
+): string {
+    if (tipo === 'MENSALIDADE') {
+        const monthIndex = Number(String(dueDate || '').slice(5, 7)) - 1;
+        const monthLabel = MONTH_SHORT_LABELS[monthIndex] || 'MES';
+        const year = String(dueDate || '').slice(0, 4) || String(new Date(nowMs).getFullYear());
+        return `ARENA2026_HIST_${studentId}_${monthLabel}${year}`;
+    }
+    return `MANUAL_HIST_${studentId}_${nowMs}`;
+}
+
+export function buildDirectPaymentId(studentId: string, nowMs: number, nonce: string): string {
+    const cleanStudent = String(studentId || 'reg').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'reg';
+    const cleanNonce = String(nonce || '000000').replace(/[^a-zA-Z0-9]/g, '').slice(0, 6).padEnd(6, '0');
+    return `hist_${cleanStudent}_${nowMs.toString(36)}_${cleanNonce}`;
 }
 
 export function buildSettlement(
@@ -86,6 +154,7 @@ export function buildSettlement(
     return {
         paymentId: payment.id,
         studentId,
+        origem: 'BAIXA_COBRANCA',
         snapshot: {
             value: payment.value ?? 0,
             dueDate: payment.dueDate ?? '',
@@ -107,6 +176,43 @@ export function buildSettlement(
     };
 }
 
+export function buildDirectSettlement(
+    input: DirectPaymentInput,
+    target: { studentId: string; studentName: string; modality?: string },
+    operator: { nome: string; email: string },
+    nowIso: string,
+    nonce?: string
+): ManualSettlement {
+    const nowMs = Date.parse(nowIso) || Date.now();
+    const effectiveNonce = nonce ?? Math.random().toString(36).slice(2, 8);
+    const paymentId = buildDirectPaymentId(target.studentId, nowMs, effectiveNonce);
+    const externalReference = buildDirectExternalReference(input.tipo, target.studentId, input.dueDate, nowMs);
+
+    return {
+        paymentId,
+        studentId: target.studentId,
+        origem: 'REGISTRO_DIRETO',
+        snapshot: {
+            value: input.valor,
+            dueDate: input.dueDate,
+            description: input.descricao.trim(),
+            customer: null,
+            billingType: null,
+            externalReference,
+            invoiceUrl: null,
+        },
+        valorRecebido: input.valor,
+        formaPagamento: input.forma,
+        motivo: input.motivo.trim(),
+        dataRecebimento: input.dataRecebimento,
+        criadoEm: nowIso,
+        criadoPor: { nome: operator.nome, email: operator.email },
+        reciboNumero: receiptNumber(paymentId, input.dataRecebimento, 'RP'),
+        coraCancelado: false,
+        coraCancelError: null,
+    };
+}
+
 /** Campos que tornam uma cobrança "paga" por baixa manual (usados no overlay e no cache). */
 export function settlementPaymentFields(s: ManualSettlement): Record<string, unknown> {
     return {
@@ -121,13 +227,32 @@ export function settlementPaymentFields(s: ManualSettlement): Record<string, unk
             reciboNumero: s.reciboNumero,
             criadoPorNome: s.criadoPor.nome,
             coraCancelado: s.coraCancelado,
+            origem: s.origem ?? 'BAIXA_COBRANCA',
         },
+    };
+}
+
+/** Converte um registro de baixa/histórico em documento pronto para a coleção financial_payments. */
+export function directSettlementToPayment(s: ManualSettlement): Record<string, any> {
+    return {
+        id: s.paymentId,
+        studentId: s.studentId,
+        customer: s.snapshot.customer,
+        dueDate: s.snapshot.dueDate,
+        description: s.snapshot.description,
+        billingType: s.snapshot.billingType,
+        externalReference: s.snapshot.externalReference,
+        invoiceUrl: s.snapshot.invoiceUrl,
+        dateCreated: s.criadoEm,
+        lastUpdate: s.criadoEm,
+        ...settlementPaymentFields(s),
     };
 }
 
 /**
  * Sobrepõe as baixas manuais ao que o provedor devolveu. Se o provedor não devolve
- * mais a fatura (cancelada), reinjeta a cobrança a partir do snapshot da baixa.
+ * mais a fatura (cancelada) ou ela nunca existiu no banco (registro direto),
+ * reinjeta a cobrança a partir do snapshot da baixa.
  */
 export interface OverlayOptions {
     /**

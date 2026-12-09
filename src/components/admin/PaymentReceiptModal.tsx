@@ -11,6 +11,7 @@ import {
     Copy
 } from 'lucide-react';
 import { generatePaymentReceiptPDF } from '../../utils/receiptGenerator';
+import { paymentMethodLabel } from '../../utils/manualSettlement';
 
 interface ReceiptPaymentData {
     id: string;
@@ -26,6 +27,7 @@ interface ReceiptPaymentData {
     provider?: string;
     payerName?: string;
     responsibleName?: string;
+    manualSettlement?: { forma: string; motivo: string; reciboNumero: string; criadoPorNome?: string; origem?: string };
 }
 
 interface Props {
@@ -53,12 +55,15 @@ const formatDateTimeBR = (value?: string | null) => {
     return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 };
 
-const paymentMethodInfo = (billingType?: string, status?: string) => {
-    const type = String(billingType || '').toUpperCase();
+const paymentMethodInfo = (payment: ReceiptPaymentData) => {
+    if (payment.manualSettlement) {
+        return { label: paymentMethodLabel(payment).toUpperCase(), icon: Banknote, color: '#10b981' };
+    }
+    const type = String(payment.billingType || '').toUpperCase();
     if (type === 'PIX') return { label: 'PIX', icon: QrCode, color: '#00bfa5' };
     if (type === 'BOLETO') return { label: 'BOLETO', icon: FileText, color: '#f59e0b' };
     if (type === 'CREDIT_CARD') return { label: 'CARTÃO', icon: CreditCard, color: '#3b82f6' };
-    if (status === 'RECEIVED_IN_CASH') return { label: 'DINHEIRO', icon: Banknote, color: '#10b981' };
+    if (payment.status === 'RECEIVED_IN_CASH') return { label: 'DINHEIRO', icon: Banknote, color: '#10b981' };
     return { label: type || 'OUTRO', icon: Banknote, color: '#94a3b8' };
 };
 
@@ -66,7 +71,7 @@ export default function PaymentReceiptModal({ payment, onClose }: Props) {
     const [generating, setGenerating] = useState(false);
     const [copied, setCopied] = useState<string | null>(null);
 
-    const method = paymentMethodInfo(payment.billingType, payment.status);
+    const method = paymentMethodInfo(payment);
     const MethodIcon = method.icon;
     const paidValue = payment.totalPaid != null ? payment.totalPaid : payment.value;
     const paidTime = formatDateTimeBR(payment.paymentDate);
@@ -95,7 +100,8 @@ export default function PaymentReceiptModal({ payment, onClose }: Props) {
                     billingType: payment.billingType as any,
                     externalReference: payment.externalReference,
                     paymentDate: payment.paymentDate,
-                    totalPaid: payment.totalPaid
+                    totalPaid: payment.totalPaid,
+                    manualSettlement: payment.manualSettlement
                 },
                 payment.responsibleName || payment.payerName
             );
