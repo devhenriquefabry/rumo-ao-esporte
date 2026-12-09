@@ -2,6 +2,12 @@ import { useCallback, useState, useEffect } from 'react';
 import { ChevronDown, ChevronUp, DollarSign, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { PaymentCard } from './PaymentCard';
+import { ManualSettlementModal } from './admin/ManualSettlementModal';
+import { useAdminPermissions } from '../hooks/useAdminPermissions';
+import { settlePayment } from '../utils/manualSettlementService';
+import { createSettleDeps } from '../utils/manualSettlementStore';
+import { applySettlementsOverlay, todayLocal, type ManualSettlementInput } from '../utils/manualSettlement';
+import { getSettlementsByStudent } from '../utils/manualSettlementStore';
 import {
     DEFAULT_PAYMENT_PROVIDER_CONFIG,
     getPaymentProviderConfig,
@@ -34,6 +40,8 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
     const [activeTab, setActiveTab] = useState<'plan' | 'manual'>('plan');
     const [paymentConfig, setPaymentConfig] = useState<PaymentProviderConfig>(DEFAULT_PAYMENT_PROVIDER_CONFIG);
     const [paymentConfigLoaded, setPaymentConfigLoaded] = useState(false);
+    const { user: adminUser } = useAdminPermissions();
+    const [settlingPayment, setSettlingPayment] = useState<any | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -86,7 +94,9 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
                     return relevantModalities.some(mod => desc.includes(`(${mod})`) || desc.includes(mod));
                 });
 
-                setHistory(filtered);
+                // Baixas manuais (recebido por fora): esta tela lê direto do banco, então reaplica aqui.
+                const settlements = await getSettlementsByStudent(id);
+                setHistory(applySettlementsOverlay(filtered, settlements));
             } else {
                 setHistory([]);
             }
@@ -95,7 +105,7 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
         } finally {
             setLoading(false);
         }
-    }, [allRegistrations, cpf, currentPlanId, filterModality, paymentConfig, plans, workerUrl]);
+    }, [allRegistrations, cpf, currentPlanId, filterModality, id, paymentConfig, plans, workerUrl]);
 
     useEffect(() => {
         if (paymentConfigLoaded) fetchHistory(paymentConfig);
@@ -121,6 +131,24 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
     const isCurrentOrOverdue = (payment: any) => {
         const dueDate = parseLocalDate(payment.dueDate);
         return !!dueDate && dueDate <= endOfCurrentMonth;
+    };
+
+    const handleManualSettlement = async (paymentObj: any, input: ManualSettlementInput) => {
+        try {
+            const result = await settlePayment(createSettleDeps(workerUrl, paymentConfig), {
+                payment: paymentObj,
+                input,
+                operator: { nome: adminUser?.nome || 'Administrador', email: adminUser?.email || '' },
+                studentId: id,
+                today: todayLocal(),
+                nowIso: new Date().toISOString()
+            });
+            fetchHistory(paymentConfig);
+            return result;
+        } catch (e: any) {
+            alert(e.message || 'Erro ao registrar a baixa.');
+            return null;
+        }
     };
 
     return (
@@ -278,7 +306,7 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
                                 showPaymentMethods={true}
                                 responsibleName={responsibleName}
                                 responsiblePhone={responsiblePhone}
-                                onReceiveInCash={async () => {
+                                onReceiveInCash={paymentConfig.provider === 'cora' ? (canEdit ? () => setSettlingPayment(p) : undefined) : async () => {
                                     if (!window.confirm(`Confirmar recebimento em DINHEIRO no valor de R$ ${p.value.toFixed(2)}?`)) return;
                                     try {
                                         const payload = withPaymentProviderPayload({
@@ -358,6 +386,13 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
                     })()}
                 </div>
             )}
+            <ManualSettlementModal
+                isOpen={!!settlingPayment}
+                payment={settlingPayment}
+                responsibleName={responsibleName}
+                onClose={() => setSettlingPayment(null)}
+                onConfirm={(input) => handleManualSettlement(settlingPayment, input)}
+            />
         </div>
     );
 }

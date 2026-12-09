@@ -7,6 +7,9 @@ import { useDialog } from '../../context/CustomDialogContext';
 import { PaymentEditModal } from './PaymentEditModal';
 import { DueDateModal } from './DueDateModal';
 import { CashPaymentModal } from './CashPaymentModal';
+import { ManualSettlementModal } from '../../components/admin/ManualSettlementModal';
+import type { ManualSettlementInput } from '../../utils/manualSettlement';
+import type { SettleResult } from '../../utils/manualSettlementService';
 import type { CarnetPricingChoice, CarnetPricingMode } from './useFinancialOperations';
 
 type PricingAction =
@@ -32,6 +35,9 @@ interface FinanceDrawerProps {
     handleUpdatePayment: (id: string, form: any, reg: StudentData | null, originalPayment?: any) => Promise<void>;
     handleRestoreDiscount: (id: string, reg: StudentData | null) => Promise<void>;
     handleReceiveInCash: (paymentObj: any, value: number, reg: StudentData | null) => Promise<void>;
+    handleManualSettlement: (paymentObj: any, input: ManualSettlementInput, reg: StudentData | null) => Promise<SettleResult | null>;
+    /** Provedor ativo: com 'cora' o botão vira "Dar baixa" (cancela o boleto e gera recibo). */
+    paymentProvider?: 'asaas' | 'cora';
     readOnly?: boolean;
 }
 
@@ -52,6 +58,8 @@ export function FinanceDrawer({
     handleUpdatePayment,
     handleRestoreDiscount,
     handleReceiveInCash,
+    handleManualSettlement,
+    paymentProvider,
     readOnly
 }: FinanceDrawerProps) {
     const { showAlert } = useDialog();
@@ -722,9 +730,16 @@ export function FinanceDrawer({
                     });
                 }}
             />
+            <ManualSettlementModal
+                isOpen={!!cashPayment && paymentProvider === 'cora'}
+                payment={paymentProvider === 'cora' ? cashPayment : null}
+                responsibleName={registration.responsavel?.nome || ''}
+                onClose={() => setCashPayment(null)}
+                onConfirm={(input) => handleManualSettlement(cashPayment, input, registration)}
+            />
             <CashPaymentModal
-                isOpen={!!cashPayment}
-                payment={cashPayment}
+                isOpen={!!cashPayment && paymentProvider !== 'cora'}
+                payment={paymentProvider !== 'cora' ? cashPayment : null}
                 onClose={() => setCashPayment(null)}
                 onConfirm={(value) => {
                     if (cashPayment) {

@@ -9,6 +9,9 @@ import { useLoading } from '../../components/LoadingService';
 import { SyncService } from '../../utils/SyncService';
 import { syncStudentFinancialData } from '../../utils/financialSync';
 import { validateCPF } from '../../utils/cpfUtils';
+import { settlePayment, type SettleResult } from '../../utils/manualSettlementService';
+import { createSettleDeps } from '../../utils/manualSettlementStore';
+import { todayLocal, type ManualSettlementInput } from '../../utils/manualSettlement';
 import {
     DEFAULT_PAYMENT_PROVIDER_CONFIG,
     getPaymentProviderConfig,
@@ -20,6 +23,8 @@ import {
 interface UseFinancialOperationsProps {
     workerUrl: string;
     setRegistrations: React.Dispatch<React.SetStateAction<StudentData[]>>;
+    /** Usuário logado (auditoria da baixa manual). */
+    operator?: { nome: string; email: string };
 }
 
 export type CarnetPricingMode = 'early' | 'standard' | 'custom';
@@ -31,7 +36,7 @@ export interface CarnetPricingChoice {
     endDate?: string;
 }
 
-export const useFinancialOperations = ({ workerUrl, setRegistrations }: UseFinancialOperationsProps) => {
+export const useFinancialOperations = ({ workerUrl, setRegistrations, operator }: UseFinancialOperationsProps) => {
     const { showAlert, showConfirm } = useDialog();
     const { setLoading: setLoadingOverlay } = useLoading();
 
@@ -711,6 +716,30 @@ export const useFinancialOperations = ({ workerUrl, setRegistrations }: UseFinan
         }
     };
 
+    const handleManualSettlement = async (paymentObj: any, input: ManualSettlementInput, reg: StudentData | null): Promise<SettleResult | null> => {
+        if (!reg) return null;
+        setLoadingOverlay(true, 'Registrando baixa...');
+        try {
+            const result = await settlePayment(createSettleDeps(workerUrl, paymentConfig), {
+                payment: paymentObj,
+                input,
+                operator: operator ?? { nome: 'Administrador', email: '' },
+                studentId: reg.id,
+                today: todayLocal(),
+                nowIso: new Date().toISOString()
+            });
+            // fetchHistory(forceRefresh) já faz a sincronização que reaplica a baixa.
+            await fetchHistory(reg, true);
+            return result;
+        } catch (error: any) {
+            console.error('Error registering manual settlement:', error);
+            showAlert(error.message || 'Erro ao registrar a baixa.', 'error');
+            return null;
+        } finally {
+            setLoadingOverlay(false);
+        }
+    };
+
     return {
         paymentHistory,
         loadingHistory,
@@ -731,6 +760,7 @@ export const useFinancialOperations = ({ workerUrl, setRegistrations }: UseFinan
         handleMigrateStudent,
         handleCreateManualCharge,
         handleReceiveInCash,
+        handleManualSettlement,
         handleSmartSync,
         handleGlobalSync,
         isMigrating,

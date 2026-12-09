@@ -39,6 +39,12 @@ export interface ManualSettlement {
     coraCancelError: string | null;
 }
 
+/** Data local de hoje em YYYY-MM-DD. */
+export function todayLocal(): string {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 /** Converte texto digitado em número. Aceita "1.234,56", "150,5" e "150.50". NaN se inválido. */
 export function parseMoney(text: string): number {
     const raw = String(text ?? '').trim().replace(/\s/g, '').replace(/^R\$/i, '');

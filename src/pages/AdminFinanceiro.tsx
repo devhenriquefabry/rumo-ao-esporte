@@ -23,7 +23,7 @@ import { MonthlyChargesModal } from './AdminFinanceiroComponents/MonthlyChargesM
 export default function AdminFinanceiro() {
     const { showAlert } = useDialog();
     const { setLoading: setLoadingOverlay } = useLoading();
-    const { canEdit } = useAdminPermissions();
+    const { canEdit, user: adminUser } = useAdminPermissions();
     const [registrations, setRegistrations] = useState<StudentData[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -59,10 +59,15 @@ export default function AdminFinanceiro() {
         handleRestoreDiscount,
         generateBatchCarnet,
         handleReceiveInCash,
+        handleManualSettlement,
         handleSmartSync: handleSmartSyncBase,
         handleGlobalSync: handleGlobalSyncBase,
         paymentConfig
-    } = useFinancialOperations({ workerUrl, setRegistrations });
+    } = useFinancialOperations({
+        workerUrl,
+        setRegistrations,
+        operator: { nome: adminUser?.nome || 'Administrador', email: adminUser?.email || '' }
+    });
 
     // Atualiza a linha do aluno na lista assim que a cobranca do mes e criada,
     // sem precisar recarregar a tela inteira.
@@ -498,6 +503,8 @@ export default function AdminFinanceiro() {
                 handleUpdatePayment={handleUpdatePayment}
                 handleRestoreDiscount={handleRestoreDiscount}
                 handleReceiveInCash={handleReceiveInCash}
+                handleManualSettlement={handleManualSettlement}
+                paymentProvider={paymentConfig.provider}
                 readOnly={!canEdit}
             />
 
