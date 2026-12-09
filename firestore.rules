@@ -93,6 +93,11 @@ service cloud.firestore {
       allow read, write: if isStaff();
     }
 
+    // Baixas manuais (recebimentos por fora do Cora, com motivo e recibo).
+    match /financial_manual_settlements/{id} {
+      allow read, write: if isStaff();
+    }
+
     // ---------- Loja ----------
 
     match /rae_store_products/{id} {
