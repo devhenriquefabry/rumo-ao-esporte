@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { applySettlementsOverlay } from '../utils/manualSettlement';
+import { getSettlementsForPayments } from '../utils/manualSettlementStore';
 import { collection, query, getDocs } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import { fetchResponsavelRegistrations, getSessionStudentEmail } from '../utils/responsavelIdentity';
@@ -177,7 +179,11 @@ export default function StudentHome() {
                                     if (p.id) uniquePaymentsMap.set(p.id, p);
                                 });
 
-                                const mergedPayments = Array.from(uniquePaymentsMap.values());
+                                // Baixas manuais (recebido por fora) e faturas canceladas pelo banco.
+                                const settlements = await getSettlementsForPayments(Array.from(uniquePaymentsMap.keys())).catch(() => []);
+                                const mergedPayments = applySettlementsOverlay(
+                                    Array.from(uniquePaymentsMap.values()), settlements, { reinjectStudentId: null }
+                                ).filter((p: any) => !['DELETED', 'REFUNDED', 'REMOVED_BY_RECEIVER'].includes(p.status));
 
                                 // Buscar cobranças deste sistema (ARENA2026). Agora trazemos tanto pendentes quanto pagas para checar o "Em Dia"
                                 const allAsaasPayments = mergedPayments

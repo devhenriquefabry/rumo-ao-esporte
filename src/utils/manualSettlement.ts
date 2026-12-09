@@ -129,7 +129,17 @@ export function settlementPaymentFields(s: ManualSettlement): Record<string, unk
  * Sobrepõe as baixas manuais ao que o provedor devolveu. Se o provedor não devolve
  * mais a fatura (cancelada), reinjeta a cobrança a partir do snapshot da baixa.
  */
-export function applySettlementsOverlay(providerPayments: any[], settlements: ManualSettlement[]): any[] {
+export interface OverlayOptions {
+    /**
+     * Quem pode ter a fatura reinjetada quando o provedor não a devolve:
+     * `undefined` = qualquer baixa; um id = só as baixas daquela matrícula; `null` = nenhuma.
+     */
+    reinjectStudentId?: string | null;
+}
+
+const PROVIDER_PAID = ['RECEIVED', 'CONFIRMED', 'PAID', 'DONE'];
+
+export function applySettlementsOverlay(providerPayments: any[], settlements: ManualSettlement[], opts: OverlayOptions = {}): any[] {
     if (!settlements.length) return providerPayments;
     const byId = new Map(settlements.map(s => [s.paymentId, s]));
     const seen = new Set<string>();
@@ -137,10 +147,16 @@ export function applySettlementsOverlay(providerPayments: any[], settlements: Ma
         const s = byId.get(p.id);
         if (!s) return p;
         seen.add(p.id);
+        // O provedor diz que foi pago de verdade: não esconder isso, sinalizar o conflito.
+        if (PROVIDER_PAID.includes(String(p.status || '').toUpperCase())) {
+            return { ...p, manualSettlementConflict: true };
+        }
         return { ...p, ...settlementPaymentFields(s) };
     });
     for (const s of settlements) {
         if (seen.has(s.paymentId)) continue;
+        if (opts.reinjectStudentId === null) continue;
+        if (opts.reinjectStudentId !== undefined && s.studentId !== opts.reinjectStudentId) continue;
         result.push({
             id: s.paymentId,
             studentId: s.studentId,

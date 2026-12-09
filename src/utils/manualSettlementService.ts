@@ -15,6 +15,7 @@ export interface SettleDeps {
     cancelInProvider(paymentId: string): Promise<void>;
     markCancelResult(paymentId: string, ok: boolean, error: string | null): Promise<void>;
     updateCachedPayment(paymentId: string, fields: Record<string, unknown>): Promise<void>;
+    removeSettlement(paymentId: string): Promise<void>;
 }
 
 export interface SettleArgs {
@@ -42,7 +43,10 @@ export async function settlePayment(deps: SettleDeps, args: SettleArgs): Promise
     if (invalid) throw new Error(invalid);
 
     const providerStatus = await deps.getProviderStatus(args.payment.id);
-    if (providerStatus && PAID_STATUSES.includes(providerStatus.toUpperCase())) {
+    if (!providerStatus) {
+        throw new Error('Não foi possível confirmar a situação da cobrança no banco. Verifique a conexão e tente novamente.');
+    }
+    if (PAID_STATUSES.includes(providerStatus.toUpperCase())) {
         throw new Error('Esta cobrança já está paga no banco. Atualize a tela e confira antes de dar baixa.');
     }
 
@@ -58,6 +62,12 @@ export async function settlePayment(deps: SettleDeps, args: SettleArgs): Promise
         await deps.cancelInProvider(args.payment.id);
     } catch (e: any) {
         coraCancelError = e?.message || 'Falha ao cancelar a cobrança no banco.';
+        // O responsável pode ter pago o boleto entre a checagem e o cancelamento.
+        const again = await deps.getProviderStatus(args.payment.id);
+        if (again && PAID_STATUSES.includes(again.toUpperCase())) {
+            await deps.removeSettlement(args.payment.id);
+            throw new Error('Esta cobrança foi paga no banco enquanto a baixa era registrada. A baixa foi desfeita: devolva ao responsável o valor recebido por fora.');
+        }
     }
     settlement.coraCancelado = coraCancelError === null;
     settlement.coraCancelError = coraCancelError;

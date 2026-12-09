@@ -3,7 +3,7 @@ import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { SyncService } from './SyncService';
 import { applySettlementsOverlay } from './manualSettlement';
-import { getSettlementsByStudent } from './manualSettlementStore';
+import { getSettlementsByStudent, getSettlementsForPayments } from './manualSettlementStore';
 import {
     DEFAULT_PAYMENT_PROVIDER_CONFIG,
     withPaymentProviderQuery,
@@ -246,8 +246,17 @@ export const syncStudentFinancialData = async (
 
         // Baixas manuais (recebido por fora do Cora): sobrepõe ao que o provedor devolveu.
         // Se a leitura falhar, a sync aborta: regravar o cache sem as baixas as faria sumir.
-        const settlements = await getSettlementsByStudent(registrationId);
-        filteredPayments = applySettlementsOverlay(filteredPayments, settlements);
+        // Inclui baixas de irmãos (mesmo CPF): cobranças MANUAL_ entram na sync de qualquer matrícula.
+        const ownSettlements = await getSettlementsByStudent(registrationId);
+        const ownIds = new Set(ownSettlements.map(s => s.paymentId));
+        const siblingSettlements = await getSettlementsForPayments(
+            filteredPayments.map(p => p.id).filter((pid: string) => !ownIds.has(pid))
+        );
+        filteredPayments = applySettlementsOverlay(
+            filteredPayments,
+            [...ownSettlements, ...siblingSettlements],
+            { reinjectStudentId: registrationId }
+        );
 
         // --- DEDUPLICATION LOGIC ---
         // Identifica faturas com mesmo vencimento e valor para remover duplicatas não pagas

@@ -8,6 +8,7 @@ import { settlePayment } from '../utils/manualSettlementService';
 import { createSettleDeps } from '../utils/manualSettlementStore';
 import { applySettlementsOverlay, todayLocal, type ManualSettlementInput } from '../utils/manualSettlement';
 import { getSettlementsByStudent } from '../utils/manualSettlementStore';
+import { syncStudentFinancialData } from '../utils/financialSync';
 import {
     DEFAULT_PAYMENT_PROVIDER_CONFIG,
     getPaymentProviderConfig,
@@ -143,7 +144,16 @@ export default function FinancialHistorySection({ id, cpf, workerUrl, plans, cur
                 today: todayLocal(),
                 nowIso: new Date().toISOString()
             });
-            fetchHistory(paymentConfig);
+            // Recalcula o status financeiro da matrícula (lista do financeiro e relatórios).
+            const reg = allRegistrations.find((r: any) => r.id === id);
+            try {
+                await syncStudentFinancialData(
+                    id, cpf, reg?.alunos?.[0]?.nome || '', reg?.modalidade || filterModality || '', workerUrl, paymentConfig
+                );
+            } catch (syncError) {
+                console.error('Baixa registrada, mas a sincronização da matrícula falhou:', syncError);
+            }
+            await fetchHistory(paymentConfig);
             return result;
         } catch (e: any) {
             alert(e.message || 'Erro ao registrar a baixa.');

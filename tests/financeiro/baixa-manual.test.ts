@@ -106,6 +106,7 @@ function fakeDeps(over: Partial<SettleDeps> = {}) {
         cancelInProvider: async () => { calls.push('cancelInProvider'); },
         markCancelResult: async (_id, okc) => { calls.push(`markCancelResult(${okc})`); },
         updateCachedPayment: async () => { calls.push('updateCachedPayment'); },
+        removeSettlement: async () => { calls.push('removeSettlement'); },
         ...over,
     };
     return { deps, calls };
@@ -143,10 +144,42 @@ for (const st of ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH']) { // já paga no
     await assert.rejects(() => settlePayment(deps, { ...args, input: { ...ok, motivo: '' } }), /motivo/i);
     assert.deepEqual(calls, []);
 }
-{ // não consegue consultar o provedor: segue em frente
+{ // não consegue confirmar o status no banco: aborta sem gravar baixa
     const { deps, calls } = fakeDeps({ getProviderStatus: async () => null });
-    await settlePayment(deps, args);
+    await assert.rejects(() => settlePayment(deps, args), /não foi possível confirmar/i);
+    assert.ok(!calls.includes('saveSettlement'));
+}
+{ // paga no banco entre a checagem e o cancelamento: remove a baixa e avisa
+    let n = 0;
+    const { deps, calls } = fakeDeps({
+        getProviderStatus: async () => (++n === 1 ? 'PENDING' : 'RECEIVED'),
+        cancelInProvider: async () => { throw new Error('fatura paga'); },
+    });
+    await assert.rejects(() => settlePayment(deps, args), /paga no banco/i);
     assert.ok(calls.includes('saveSettlement'));
+    assert.ok(calls.includes('removeSettlement'));
+    assert.ok(!calls.includes('updateCachedPayment'));
+}
+{ // falha no cancelamento mas ainda pendente no banco: mantém a baixa (não remove)
+    const { deps, calls } = fakeDeps({ cancelInProvider: async () => { throw new Error('422 x'); } });
+    await settlePayment(deps, args);
+    assert.ok(!calls.includes('removeSettlement'));
+}
+
+// ---- overlay: conflito (provedor diz pago) e escopo de reinjeção
+{
+    const conflito = applySettlementsOverlay([{ ...cobranca, status: 'RECEIVED', value: 150 }], [s])[0];
+    assert.equal(conflito.status, 'RECEIVED');
+    assert.equal(conflito.manualSettlementConflict, true);
+    assert.equal(conflito.value, 150);
+    // baixa de outro aluno (irmão, mesmo CPF): continua paga ao sincronizar a outra matrícula
+    const doIrmao = applySettlementsOverlay([{ ...cobranca, status: 'DELETED' }], [s], { reinjectStudentId: 'stuB' });
+    assert.equal(doIrmao.length, 1);
+    assert.equal(doIrmao[0].status, 'RECEIVED_IN_CASH');
+    // ...mas não é reinjetada na lista de outra matrícula quando o provedor não a devolve
+    assert.equal(applySettlementsOverlay([], [s], { reinjectStudentId: 'stuB' }).length, 0);
+    assert.equal(applySettlementsOverlay([], [s], { reinjectStudentId: 'stu1' }).length, 1);
+    assert.equal(applySettlementsOverlay([], [s], { reinjectStudentId: null }).length, 0);
 }
 
 console.log('baixa-manual: OK');
