@@ -1,6 +1,6 @@
 # Baixa manual de cobranças + recibo — Design
 
-Data: 2026-12-08 · Status: aguardando aprovação
+Data: 2026-12-08 · Status: implementado e testado no emulador (Cora simulado)
 
 ## Intenção e porquê
 Hoje o sistema cobra por boleto/Pix do **Cora**. Alguns responsáveis pagam por fora
@@ -100,3 +100,11 @@ acessa Financeiro e não está em modo somente leitura); impacto em `AdminReport
 - Teste manual no stage/emulador: baixa → boleto cancelado → sync → continua pago → recibo.
 - Só depois: publicar worker (Cloudflare) e front (Firebase Hosting) — **com sua confirmação
   no momento de subir**.
+
+## Resultado da verificação (2026-12-09)
+Emulador local do Firestore + Cora simulado (Playwright), nos dois pontos de entrada
+(tela do aluno e gaveta do financeiro) e nos cenários do Cora devolvendo a fatura cancelada
+(`DELETED`) ou omitindo-a: baixa registrada, boleto cancelado (DELETE), recibo PDF com forma,
+motivo e nº, baixa mantida após recarregar/sincronizar, falha de cancelamento tratada
+(baixa salva + aviso). Testes automatizados: `npm run test:financeiro`.
+Não testado com o Cora real (credenciais não disponíveis nesta sessão).

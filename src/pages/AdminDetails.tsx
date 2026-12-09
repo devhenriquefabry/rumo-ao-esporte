@@ -226,6 +226,7 @@ export default function AdminDetails() {
                                 plans={plans}
                                 currentPlanId={data.planId}
                                 contractStatus={data.contractStatus}
+                                responsibleName={data.responsavel.nome}
                                 onAddModality={() => setShowAddModalityModal(true)}
                                 allRegistrations={allRegistrations}
                                 canEdit={canEdit}
@@ -268,6 +269,7 @@ export default function AdminDetails() {
                                     plans={plans}
                                     currentPlanId={reg.planId}
                                     contractStatus={reg.contractStatus}
+                                    responsibleName={data.responsavel.nome}
                                     allRegistrations={allRegistrations}
                                     canEdit={canEdit}
                                     filterModality={reg.modalidade}
