@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import {
+    parseMoney,
+    validateSettlementInput,
+    receiptNumber,
+    buildSettlement,
+    applySettlementsOverlay,
+    paymentMethodLabel,
+    type ManualSettlementInput,
+} from '../../src/utils/manualSettlement';
+
+// ---- parseMoney
+assert.equal(parseMoney('1.234,56'), 1234.56);
+assert.equal(parseMoney('150,5'), 150.5);
+assert.equal(parseMoney('150.50'), 150.5);
+assert.ok(Number.isNaN(parseMoney('abc')));
+assert.ok(Number.isNaN(parseMoney('')));
+
+// ---- validateSettlementInput
+const TODAY = '2026-12-08';
+const ok: ManualSettlementInput = { forma: 'PIX_DIRETO', motivo: 'Pix direto no CNPJ', dataRecebimento: TODAY, valor: 150 };
+assert.equal(validateSettlementInput(ok, TODAY), null);
+assert.equal(typeof validateSettlementInput({ ...ok, motivo: '   ' }, TODAY), 'string');
+assert.equal(typeof validateSettlementInput({ ...ok, valor: 0 }, TODAY), 'string');
+assert.equal(typeof validateSettlementInput({ ...ok, valor: -5 }, TODAY), 'string');
+assert.equal(typeof validateSettlementInput({ ...ok, valor: NaN }, TODAY), 'string');
+assert.equal(typeof validateSettlementInput({ ...ok, dataRecebimento: '2026-12-09' }, TODAY), 'string');
+assert.equal(typeof validateSettlementInput({ ...ok, dataRecebimento: '' }, TODAY), 'string');
+
+// ---- receiptNumber
+assert.equal(receiptNumber('inv_abc123def456', '2026-12-08'), 'BM-20261208-DEF456');
+
+// ---- buildSettlement / overlay
+const op = { nome: 'Maria', email: 'maria@x.com' };
+const cobranca = {
+    id: 'inv_abc123def456', customer: 'cus_1', value: 150, dueDate: '2026-12-10',
+    description: 'MENSALIDADE DEZ - JOAO (FUTSAL)', billingType: 'BOLETO',
+    externalReference: 'ref1', invoiceUrl: 'http://x', status: 'PENDING',
+};
+const s = buildSettlement(cobranca, { ...ok, valor: 140 }, op, 'stu1', '2026-12-08T10:00:00.000Z');
+assert.equal(s.paymentId, cobranca.id);
+assert.equal(s.studentId, 'stu1');
+assert.equal(s.valorRecebido, 140);
+assert.equal(s.snapshot.value, 150);
+assert.equal(s.snapshot.dueDate, '2026-12-10');
+assert.equal(s.coraCancelado, false);
+assert.equal(s.coraCancelError, null);
+assert.equal(s.reciboNumero, 'BM-20261208-DEF456');
+assert.deepEqual(s.criadoPor, op);
+
+// (a) fatura do Cora PENDING com baixa
+const [a] = applySettlementsOverlay([cobranca], [s]);
+assert.equal(a.id, cobranca.id);
+assert.equal(a.status, 'RECEIVED_IN_CASH');
+assert.equal(a.value, 140);
+assert.equal(a.originalValue, 150);
+assert.equal(a.totalPaid, 140);
+assert.equal(a.paymentDate, TODAY);
+assert.equal(a.manualSettlement.reciboNumero, s.reciboNumero);
+assert.equal(a.manualSettlement.forma, 'PIX_DIRETO');
+
+// (b) fatura vinda como DELETED (cancelada no Cora) vira paga
+const out = applySettlementsOverlay([{ ...cobranca, status: 'DELETED' }], [s]);
+assert.equal(out.length, 1);
+assert.equal(out[0].status, 'RECEIVED_IN_CASH');
+
+// (c) baixa sem fatura correspondente é reinjetada do snapshot
+const c = applySettlementsOverlay([], [s]);
+assert.equal(c.length, 1);
+assert.equal(c[0].id, cobranca.id);
+assert.equal(c[0].studentId, 'stu1');
+assert.equal(c[0].dueDate, '2026-12-10');
+assert.equal(c[0].description, 'MENSALIDADE DEZ - JOAO (FUTSAL)');
+assert.equal(c[0].status, 'RECEIVED_IN_CASH');
+
+// (d) fatura sem baixa fica intocada
+const outra = { ...cobranca, id: 'inv_other', status: 'PENDING' };
+const d = applySettlementsOverlay([outra], [s]);
+const outraRes = d.find(p => p.id === 'inv_other')!;
+assert.equal(outraRes.status, 'PENDING');
+assert.equal(outraRes.value, 150);
+
+// (e) sem duplicar id
+assert.equal(d.filter(p => p.id === cobranca.id).length, 1);
+assert.equal(applySettlementsOverlay([cobranca], [s]).length, 1);
+
+// ---- paymentMethodLabel
+assert.equal(paymentMethodLabel({ billingType: 'BOLETO' }), 'Boleto');
+assert.equal(paymentMethodLabel({ billingType: 'PIX' }), 'Pix');
+assert.equal(paymentMethodLabel({ status: 'RECEIVED_IN_CASH' }), 'Dinheiro');
+assert.equal(paymentMethodLabel({}), '-');
+assert.equal(
+    paymentMethodLabel({ billingType: 'BOLETO', status: 'RECEIVED_IN_CASH', manualSettlement: { forma: 'PIX_DIRETO' } }),
+    'Pix direto na conta da associação'
+);
+
+console.log('baixa-manual: OK');

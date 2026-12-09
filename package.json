@@ -9,7 +9,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "eventos:local": "npx -y firebase-tools@15.35.0 emulators:exec --project rumo-ao-esporte --only firestore,auth \"node scripts/eventos-local/seed.mjs && vite --mode emulador\""
+    "eventos:local": "npx -y firebase-tools@15.35.0 emulators:exec --project rumo-ao-esporte --only firestore,auth \"node scripts/eventos-local/seed.mjs && vite --mode emulador\"",
+    "test:financeiro": "esbuild tests/financeiro/baixa-manual.test.ts --bundle --platform=node --format=esm --log-level=warning | node --input-type=module"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

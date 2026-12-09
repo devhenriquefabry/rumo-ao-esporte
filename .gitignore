@@ -53,3 +53,4 @@ temp_cfg.json
 *.njsproj
 *.sln
 *.sw?
+.superpowers/
