@@ -101,6 +101,7 @@ import AdminEventos from './pages/AdminEventos';
 import AdminEventoForm from './pages/AdminEventos/AdminEventoForm';
 import AdminEventoDetalhe from './pages/AdminEventos/AdminEventoDetalhe';
 import AdminSumulaDigital from './pages/AdminEventos/AdminSumulaDigital';
+import AdminSite from './pages/AdminSite';
 
 function App() {
   return (
@@ -215,6 +216,7 @@ function App() {
               <Route path="mensagens/automacao" element={<AdminMensagensAutomacao />} />
               <Route path="mensagens/configuracoes" element={<AdminMensagensConfig />} />
               <Route path="mensagens-evolution" element={<AdminEvolutionMessages />} />
+              <Route path="site" element={<AdminSite />} />
               <Route index element={<Navigate to="dashboard" replace />} />
             </Route>
 

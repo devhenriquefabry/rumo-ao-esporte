@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_SITE_CMS_CONTENT, SPONSORS_LIST } from '../data/defaultSiteContent';
+
+const { contact, sectionPhotos } = DEFAULT_SITE_CMS_CONTENT;
+
+const cotasPatrocinio = [
+  {
+    titulo: 'Uniformes de Jogo e Treino',
+    detalhe:
+      'Exposição estratégica nas áreas Master (frente principal), Mangas, Verso Superior, Verso Inferior e Short em todas as competições e ensaios.',
+  },
+  {
+    titulo: 'Coletes Oficiais de Treino',
+    detalhe:
+      'Presença diária nos treinamentos com destaque na frente e verso dos coletes amarelo e verde usados pelas categorias de base.',
+  },
+  {
+    titulo: 'Banners, Faixas e Mídia Digital',
+    detalhe:
+      'Exposição nos banners de entrevistas e fotos dos atletas, vinhetas finais de vídeos no Instagram e destaque proporcional aqui no site oficial.',
+  },
+  {
+    titulo: 'Brindes aos Alunos (Mochilas e Garrafas)',
+    detalhe:
+      'Sua marca circulando diariamente pelas escolas, ruas e comércios de Martins Soares junto com cada aluno cadastrado.',
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://rumoaoesporte.com.br/' },
+    { '@type': 'ListItem', position: 2, name: 'Patrocinadores', item: 'https://rumoaoesporte.com.br/patrocinadores' },
+  ],
+};
+---
+
+<BaseLayout
+  title="Patrocinadores e Parcerias | Associação Rumo ao Esporte e ao Lazer (REAL)"
+  description="Conheça as empresas patrocinadoras da Associação REAL em Martins Soares-MG e descubra como vincular sua marca a um projeto social sério de esporte e educação."
+  canonicalPath="/patrocinadores"
+  extraSchema={breadcrumbSchema}
+>
+  <section class="page-hero brand-ribbon">
+    <div class="page-hero__bg" aria-hidden="true">
+      <img
+        src={sectionPhotos.patrocinadoresBanner}
+        alt=""
+        data-cms-img="sectionPhotos.patrocinadoresBanner"
+      />
+    </div>
+    <div class="container page-hero__inner">
+      <nav class="breadcrumb" aria-label="Caminho de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Patrocinadores</span>
+      </nav>
+      <p class="eyebrow eyebrow--gold">Responsabilidade Social</p>
+      <h1 class="page-hero__title">Empresas que caminham com a Associação REAL</h1>
+      <p class="page-hero__lead">
+        Patrocinar a REAL é mais do que estampar sua marca em uniformes e redes sociais: é investir
+        no futuro das crianças de Martins Soares com transparência e retorno institucional.
+      </p>
+    </div>
+  </section>
+
+  <!-- EMPRESAS PATROCINADORAS ATUAIS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">Apoiadores Oficiais</p>
+          <h2 class="section-title">Nosso muito obrigado a cada parceiro</h2>
+          <p class="section-lead">
+            Prestigie quem fortalece o esporte local. Clique no botão de qualquer patrocinador para
+            falar diretamente pelo WhatsApp.
+          </p>
+        </div>
+      </div>
+
+      <div class="sponsors-grid" data-reveal>
+        {
+          SPONSORS_LIST.map((sp) => (
+            <article class="sponsor-card">
+              <div class="sponsor-card__logo-box">
+                <img src={sp.logo} alt={`Logo ${sp.name}`} loading="lazy" />
+              </div>
+              <h3 class="sponsor-card__name">{sp.name}</h3>
+              <a
+                href={`https://wa.me/${sp.whatsapp}?text=${encodeURIComponent('Olá! Cheguei até vocês pelo site oficial da Associação Rumo ao Esporte (REAL).')}`}
+                class="btn btn--outline-navy btn--sm"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Chamar no WhatsApp
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- SEJA UM PATROCINADOR (PROPOSTA COMERCIAL REAL) -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="split-grid" style="margin-bottom: 3rem;">
+        <div data-reveal="left">
+          <p class="eyebrow">Proposta Comercial</p>
+          <h2 class="section-title">Por que patrocinar a Associação REAL?</h2>
+          <p class="section-lead" style="margin-bottom: 1.25rem;">
+            Um projeto registrado, auditável e com forte presença comunitária em Martins Soares e
+            região. Sua empresa fortalece sua reputação e aparece de forma recorrente nos jogos,
+            uniformes e mídias digitais.
+          </p>
+          <blockquote
+            style="padding: 1.15rem 1.25rem; border-left: 4px solid var(--gold-500); background: #fff; border-radius: var(--radius-md); color: var(--ink-secondary); font-size: 0.94rem;"
+          >
+            “Cada apoio recebido aqui é fruto de uma escolha livre, consciente e responsável — um
+            gesto que transforma o presente e deixa um legado para as próximas gerações.”
+          </blockquote>
+        </div>
+
+        <div data-reveal="right">
+          <div style="border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-md);">
+            <img
+              src={sectionPhotos.patrocinadoresBanner}
+              alt="Treinador e atleta posando em frente ao banner oficial dos patrocinadores da REAL"
+              class="img-cover"
+              loading="lazy"
+              data-cms-img="sectionPhotos.patrocinadoresBanner"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-grid-4" data-reveal>
+        {
+          cotasPatrocinio.map((cota) => (
+            <article class="info-card">
+              <h3>{cota.titulo}</h3>
+              <p>{cota.detalhe}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div
+        style="margin-top: 2.5rem; padding: 2.2rem; border-radius: var(--radius-xl); background: linear-gradient(145deg, var(--navy-950), var(--navy-700)); color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem;"
+        data-reveal
+      >
+        <div style="max-width: 60ch;">
+          <h3 style="font-family: var(--font-display); font-size: 1.45rem; color: #fff; margin-bottom: 0.5rem;">
+            Quer apresentar este projeto na sua empresa?
+          </h3>
+          <p style="color: rgba(235, 243, 252, 0.88);">
+            Contratos anuais com exposição proporcional ao nível de apoio (Master, Mangas, Verso,
+            Short, Coletes, Banners ou Brindes). Fale diretamente com nossa diretoria.
+          </p>
+        </div>
+        <a
+          href={`https://wa.me/${contact.whatsapp}?text=${encodeURIComponent('Olá! Tenho interesse em conhecer as cotas de patrocínio da Associação Rumo ao Esporte e ao Lazer (REAL).')}`}
+          class="btn btn--gold btn--lg"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Receber Proposta no WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

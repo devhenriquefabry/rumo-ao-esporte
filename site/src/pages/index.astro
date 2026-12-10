@@ -1,0 +1,647 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_SITE_CMS_CONTENT, SPONSORS_LIST } from '../data/defaultSiteContent';
+
+const cms = DEFAULT_SITE_CMS_CONTENT;
+const visibleNews = cms.news.filter((n) => n.visible);
+const visibleGallery = cms.gallery.filter((g) => g.visible);
+const mosaicPhotos = visibleGallery.slice(0, 7);
+const visibleTestimonials = cms.testimonials.filter((t) => t.visible);
+
+const instagramPreviewPhotos = [
+  { src: '/images/atleta-retrato-1.webp', alt: 'Atleta da base com uniforme oficial REAL' },
+  { src: '/images/futebol-acao-1.webp', alt: 'Atleta conduzindo a bola no torneio regional' },
+  { src: '/images/atleta-retrato-3.webp', alt: 'Futebol feminino na Associação REAL' },
+  { src: '/images/copa-kids-medalha.webp', alt: 'Medalha na 1ª Copa Kids' },
+  { src: '/images/futebol-goleiro.webp', alt: 'Goleiro da REAL em ação' },
+];
+---
+
+<BaseLayout
+  title="Associação Rumo ao Esporte e ao Lazer (REAL) — Martins Soares MG"
+  description="Site oficial da Associação Rumo ao Esporte e ao Lazer (REAL) em Martins Soares-MG. Escolinha de futebol masculino e feminino, categorias Sub-05 a Adulto, bolsa social via CadÚnico e projetos para a comunidade."
+  canonicalPath="/"
+  transparentHeader={true}
+>
+  <!-- 1. HERO CINEMATOGRÁFICO -->
+  <section class="hero" data-hero aria-label="Destaques da Associação Rumo ao Esporte e ao Lazer">
+    <div class="hero-slides" data-cms-hero-slides>
+      {
+        cms.hero.slides.map((slide, idx) => (
+          <figure
+            class={`hero-slide${idx === 0 ? ' is-active' : ''}`}
+            data-caption={slide.caption}
+            data-location={slide.location}
+          >
+            <img
+              src={slide.imageUrl}
+              alt={slide.alt}
+              class="hero-slide__img"
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              fetchpriority={idx === 0 ? 'high' : 'auto'}
+            />
+          </figure>
+        ))
+      }
+    </div>
+
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="hero-stripes" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="container hero-content">
+      <div class="hero-grid">
+        <div>
+          <p class="hero-kicker" data-cms-text="hero.kicker">{cms.hero.kicker}</p>
+          <h1 class="hero-title">
+            <span data-cms-text="hero.title">{cms.hero.title}</span>
+            <span class="hero-title__accent" data-cms-text="hero.titleHighlight">
+              {cms.hero.titleHighlight}
+            </span>
+          </h1>
+          <p class="hero-subtitle" data-cms-text="hero.subtitle">{cms.hero.subtitle}</p>
+          <div class="hero-actions">
+            <a
+              href={cms.hero.primaryCtaHref}
+              class="btn btn--primary btn--lg"
+              data-cms-href="hero.primaryCtaHref"
+              id="hero-faca-parte"
+            >
+              <span data-cms-text="hero.primaryCtaLabel">{cms.hero.primaryCtaLabel}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </a>
+            <a
+              href={cms.hero.secondaryCtaHref}
+              class="btn btn--outline-light btn--lg"
+              data-cms-href="hero.secondaryCtaHref"
+              id="hero-entrar-portal"
+            >
+              <span data-cms-text="hero.secondaryCtaLabel">{cms.hero.secondaryCtaLabel}</span>
+            </a>
+          </div>
+        </div>
+
+        <aside class="hero-slide-meta" aria-label="Controles da galeria de capa">
+          <div class="hero-slide-meta__top">
+            <span class="hero-slide-meta__tag" data-hero-location>
+              {cms.hero.slides[0].location}
+            </span>
+            <div class="hero-controls">
+              <button
+                type="button"
+                class="hero-ctrl-btn"
+                data-hero-prev
+                aria-label="Foto anterior da capa"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="hero-ctrl-btn"
+                data-hero-next
+                aria-label="Próxima foto da capa"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p class="hero-slide-meta__caption" data-hero-caption>
+            {cms.hero.slides[0].caption}
+          </p>
+          <div class="hero-dots" data-cms-hero-dots>
+            {
+              cms.hero.slides.map((_, idx) => (
+                <button
+                  type="button"
+                  class={`hero-dot${idx === 0 ? ' is-active' : ''}`}
+                  data-hero-dot={String(idx)}
+                  aria-label={`Ver foto ${idx + 1}`}
+                />
+              ))
+            }
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. FAIXA DE IMPACTO -->
+  <section class="impact-strip" aria-label="Números da associação">
+    <div class="container">
+      <div class="impact-grid" data-cms-stats>
+        {
+          cms.stats.map((item) => {
+            const match = item.value.match(/^(\d+)(.*)$/);
+            const num = match ? match[1] : null;
+            const suffix = match ? match[2] : '';
+            return (
+              <div class="impact-item" data-reveal>
+                <div
+                  class="impact-item__value"
+                  data-count-to={num ?? undefined}
+                  data-count-suffix={suffix || undefined}
+                >
+                  {item.value}
+                </div>
+                <div class="impact-item__label">{item.label}</div>
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. QUEM SOMOS -->
+  <section class="section" aria-labelledby="quem-somos-titulo">
+    <div class="container split-grid">
+      <div class="photo-collage" data-reveal="left">
+        <div class="photo-collage__main">
+          <img
+            src={cms.sectionPhotos.aboutPrimary}
+            alt="Treinador orientando atletas da base durante atividade em campo"
+            class="img-portrait"
+            loading="lazy"
+            data-cms-img="sectionPhotos.aboutPrimary"
+          />
+        </div>
+        <div class="photo-collage__side">
+          <div class="photo-collage__secondary">
+            <img
+              src={cms.sectionPhotos.aboutSecondary}
+              alt="Encontro comunitário da Associação REAL com atletas e famílias"
+              class="img-portrait"
+              loading="lazy"
+              data-cms-img="sectionPhotos.aboutSecondary"
+            />
+          </div>
+          <div class="photo-collage__badge">
+            <strong>Desde 2025</strong>
+            <span>Projeto registrado em cartório e voltado às famílias de Martins Soares-MG</span>
+          </div>
+        </div>
+      </div>
+
+      <div data-reveal="right">
+        <p class="eyebrow">Quem Somos</p>
+        <h2 class="section-title" id="quem-somos-titulo">
+          Esporte contínuo, acolhimento e futuro para nossa juventude.
+        </h2>
+        <p class="section-lead">
+          Fundada em 10 de abril de 2025 em Martins Soares-MG, a Associação Rumo ao Esporte e ao
+          Lazer (REAL) nasceu para preencher uma lacuna histórica: oferecer treinos organizados,
+          estrutura com uniformes e apoio social contínuo para meninos e meninas.
+        </p>
+
+        <ul class="pillars-list">
+          <li>
+            <span class="pillars-list__check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+            </span>
+            <span>Formação esportiva e cidadã com acompanhamento próximo dos pais e responsáveis.</span>
+          </li>
+          <li>
+            <span class="pillars-list__check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+            </span>
+            <span>Proteção integral (ECA) com certidão negativa de antecedentes de toda a equipe.</span>
+          </li>
+          <li>
+            <span class="pillars-list__check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+            </span>
+            <span>Gestão transparente, estatuto registrado e bolsa social gratuita via CadÚnico.</span>
+          </li>
+        </ul>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.85rem;">
+          <a href="/sobre" class="btn btn--navy">Conhecer nossa história</a>
+          <a href="/transparencia" class="btn btn--outline-navy">Estatuto e Transparência</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. MODALIDADES E CATEGORIAS (INTERATIVO) -->
+  <section class="section section--alt brand-ribbon" aria-labelledby="modalidades-titulo">
+    <div class="container" data-category-tabs-root>
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">Modalidades &amp; Categorias</p>
+          <h2 class="section-title" id="modalidades-titulo">
+            Do primeiro chute aos torneios regionais
+          </h2>
+          <p class="section-lead">
+            Organizamos os atletas por faixa etária para respeitar o desenvolvimento físico, técnico
+            e pedagógico de cada criança e adolescente.
+          </p>
+        </div>
+        <a href="/modalidades" class="btn btn--outline-navy">Ver todas as categorias</a>
+      </div>
+
+      <div class="category-tabs" role="tablist" aria-label="Categorias esportivas">
+        <button
+          type="button"
+          class="category-tab is-active"
+          role="tab"
+          aria-selected="true"
+          data-cat-tab="base-infantil"
+        >
+          Iniciação (Sub-05 a Sub-11)
+        </button>
+        <button
+          type="button"
+          class="category-tab"
+          role="tab"
+          aria-selected="false"
+          data-cat-tab="formacao-juvenil"
+        >
+          Base &amp; Juvenil (Sub-13 a Sub-17)
+        </button>
+        <button
+          type="button"
+          class="category-tab"
+          role="tab"
+          aria-selected="false"
+          data-cat-tab="feminino"
+        >
+          Futebol Feminino
+        </button>
+        <button
+          type="button"
+          class="category-tab"
+          role="tab"
+          aria-selected="false"
+          data-cat-tab="competicoes"
+        >
+          Competições &amp; Lazer
+        </button>
+      </div>
+
+      <!-- Painel 1 -->
+      <div class="category-panel is-active" role="tabpanel" data-cat-panel="base-infantil">
+        <div class="category-panel__media">
+          <img
+            src="/images/futebol-campo-2.webp"
+            alt="Criança da base chutando a bola em campo de grama sintética"
+            class="img-portrait"
+            loading="lazy"
+          />
+        </div>
+        <div>
+          <span class="category-panel__tag">3 a 11 anos • Masculino e Feminino</span>
+          <h3 class="category-panel__title">Iniciação Esportiva, Coordenação e Alegria</h3>
+          <p class="category-panel__desc">
+            A porta de entrada na Associação REAL. Trabalhamos coordenação motora, respeito às
+            regras, socialização e os fundamentos do futebol e futsal em ambiente acolhedor e seguro.
+          </p>
+          <div class="category-ages">
+            <span class="age-chip">Sub-05 Chupetinha (3–5)</span>
+            <span class="age-chip">Sub-07 Fraldinha (6–7)</span>
+            <span class="age-chip">Sub-09 Pré-Mirim (8–9)</span>
+            <span class="age-chip">Sub-11 Mirim (10–11)</span>
+          </div>
+          <a href="/faca-parte" class="btn btn--primary">Inscrever atleta na base</a>
+        </div>
+      </div>
+
+      <!-- Painel 2 -->
+      <div class="category-panel" role="tabpanel" data-cat-panel="formacao-juvenil">
+        <div class="category-panel__media">
+          <img
+            src={cms.sectionPhotos.futebolDestaque}
+            alt="Atleta juvenil conduzindo a bola durante campeonato regional"
+            class="img-portrait"
+            loading="lazy"
+            data-cms-img="sectionPhotos.futebolDestaque"
+          />
+        </div>
+        <div>
+          <span class="category-panel__tag">12 a 17 anos • Formação Tática</span>
+          <h3 class="category-panel__title">Base Competitiva, Disciplina e Oportunidades</h3>
+          <p class="category-panel__desc">
+            Aperfeiçoamento técnico, tática coletiva, preparação física e participação em copas e
+            amistosos regionais, além de suporte institucional previsto em Estatuto para jovens que
+            almejam testes em grandes clubes.
+          </p>
+          <div class="category-ages">
+            <span class="age-chip">Sub-13 Infantil (12–13)</span>
+            <span class="age-chip">Sub-15 Infanto (14–15)</span>
+            <span class="age-chip">Sub-17 Juvenil (16–17)</span>
+          </div>
+          <a href="/faca-parte" class="btn btn--primary">Como fazer parte</a>
+        </div>
+      </div>
+
+      <!-- Painel 3 -->
+      <div class="category-panel" role="tabpanel" data-cat-panel="feminino">
+        <div class="category-panel__media">
+          <img
+            src={cms.sectionPhotos.futebolFeminino}
+            alt="Atleta feminina da Associação REAL com uniforme oficial"
+            class="img-portrait"
+            loading="lazy"
+            data-cms-img="sectionPhotos.futebolFeminino"
+          />
+        </div>
+        <div>
+          <span class="category-panel__tag">Inclusão Real • Martins Soares-MG</span>
+          <h3 class="category-panel__title">Incentivo e Protagonismo no Futebol Feminino</h3>
+          <p class="category-panel__desc">
+            Como destaca nossa proposta oficial, a REAL valoriza o futebol masculino e feminino de
+            forma contínua, garantindo espaço, uniforme oficial e presença das meninas em amistosos
+            e campeonatos pela região.
+          </p>
+          <div class="category-ages">
+            <span class="age-chip">Treinos integrados e categorias de base</span>
+            <span class="age-chip">Participação em amistosos regionais</span>
+          </div>
+          <a href="/faca-parte" class="btn btn--primary">Participar do projeto</a>
+        </div>
+      </div>
+
+      <!-- Painel 4 -->
+      <div class="category-panel" role="tabpanel" data-cat-panel="competicoes">
+        <div class="category-panel__media">
+          <img
+            src="/images/futebol-goleiro.webp"
+            alt="Goleiro da REAL durante disputa em torneio em Alto Caparaó"
+            class="img-portrait"
+            loading="lazy"
+          />
+        </div>
+        <div>
+          <span class="category-panel__tag">Eventos, Adultos e Comunidade</span>
+          <h3 class="category-panel__title">Torneios Regionais, Corridas e Lazer Comunitário</h3>
+          <p class="category-panel__desc">
+            Além das categorias de base e Adulto (+18), a REAL organiza campeonatos e eventos
+            esportivos locais e regionais com súmula digital, além de projetos futuros de lazer,
+            cultura e atividades para idosos.
+          </p>
+          <div class="category-ages">
+            <span class="age-chip">Adulto (+18)</span>
+            <span class="age-chip">Portal de Eventos &amp; Campeonatos</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+            <a
+              href={cms.portalLinks.eventsUrl}
+              class="btn btn--navy"
+              data-cms-href="portalLinks.eventsUrl"
+            >
+              Ver Eventos e Campeonatos
+            </a>
+            <a href="/modalidades" class="btn btn--outline-navy">Detalhes das modalidades</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CONQUISTAS E NOVIDADES (GERENCIADO NO ADMIN) -->
+  <section class="section" aria-labelledby="noticias-titulo">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">Acontece na REAL</p>
+          <h2 class="section-title" id="noticias-titulo">Conquistas, torneios e ações sociais</h2>
+          <p class="section-lead">
+            Nossa trajetória dentro e fora das quatro linhas levando o nome de Martins Soares-MG
+            para toda a região.
+          </p>
+        </div>
+        <a href="/galeria" class="btn btn--outline-navy">Explorar galeria completa</a>
+      </div>
+
+      <div class="cards-grid-4" data-cms-news>
+        {
+          visibleNews.map((item, idx) => (
+            <article class="news-card" data-reveal data-reveal-delay={String(idx * 70)}>
+              <div class="news-card__media">
+                <img src={item.imageUrl} alt={item.title} loading="lazy" />
+              </div>
+              <div class="news-card__body">
+                <div class="news-card__meta">
+                  <span>{item.category}</span>
+                  <span class="news-card__date">{item.date}</span>
+                </div>
+                <h3 class="news-card__title">{item.title}</h3>
+                <p class="news-card__summary">{item.summary}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. GALERIA EM DESTAQUE + LIGHTBOX -->
+  <section class="section section--alt" aria-labelledby="galeria-home-titulo">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">Galeria Real</p>
+          <h2 class="section-title" id="galeria-home-titulo">
+            Momentos reais de garra, alegria e união
+          </h2>
+          <p class="section-lead">
+            Clique em qualquer fotografia para ampliar. Toda a galeria é atualizada diretamente
+            pela administração da associação.
+          </p>
+        </div>
+        <a href="/galeria" class="btn btn--navy">Abrir todas as fotos ({visibleGallery.length})</a>
+      </div>
+
+      <div class="mosaic-grid" data-cms-gallery-mosaic>
+        {
+          mosaicPhotos.map((photo, idx) => {
+            const extra =
+              idx === 0
+                ? ' mosaic-item--wide mosaic-item--tall'
+                : idx === 5
+                  ? ' mosaic-item--wide'
+                  : '';
+            return (
+              <button
+                type="button"
+                class={`gallery-card${extra}`}
+                data-lightbox-src={photo.url}
+                data-lightbox-caption={photo.caption}
+                data-lightbox-album={photo.album}
+                aria-label={`Ampliar foto: ${photo.caption}`}
+              >
+                <img src={photo.url} alt={photo.caption} loading="lazy" />
+                <div class="gallery-card__overlay">
+                  <span class="gallery-card__album">
+                    {photo.event ? `${photo.album} • ${photo.event}` : photo.album}
+                  </span>
+                  <span class="gallery-card__caption">{photo.caption}</span>
+                </div>
+              </button>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. CTA FAÇA PARTE + BOLSA SOCIAL CADÚNICO -->
+  <section class="section" aria-labelledby="cta-faca-parte-titulo">
+    <div class="container">
+      <div class="cta-banner" data-reveal="scale">
+        <div class="cta-banner__body">
+          <p class="eyebrow eyebrow--gold">Inscrições &amp; Inclusão</p>
+          <h2 class="section-title section-title--light" id="cta-faca-parte-titulo">
+            Quer ver seu filho fazendo parte da Família REAL?
+          </h2>
+          <p class="section-lead section-lead--light">
+            Entenda como funciona o cadastro passo a passo, separe os documentos e acesse o
+            formulário oficial de inscrição ou o Portal do Responsável com carteirinha digital.
+          </p>
+
+          <div class="social-callout">
+            <strong>Bolsa Social 100% Gratuita (Art. 4º §1º do Estatuto):</strong> Crianças e
+            adolescentes de famílias inscritas no <strong>CadÚnico</strong> (renda per capita de
+            até 1/3 do salário mínimo) participam dos projetos sem pagamento de mensalidades.
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 1.85rem;">
+            <a href="/faca-parte" class="btn btn--gold btn--lg">Como Fazer Parte</a>
+            <a
+              href={cms.portalLinks.studentLoginUrl}
+              class="btn btn--outline-light btn--lg"
+              data-cms-href="portalLinks.studentLoginUrl"
+            >
+              Já sou associado — Entrar
+            </a>
+          </div>
+        </div>
+
+        <div class="cta-banner__media">
+          <img
+            src={cms.sectionPhotos.projetoSocial}
+            alt="Comunidade e crianças participando do projeto social da Associação REAL"
+            loading="lazy"
+            data-cms-img="sectionPhotos.projetoSocial"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. DEPOIMENTOS -->
+  <section class="section section--alt" aria-labelledby="depoimentos-titulo">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <p class="eyebrow">Voz da Comunidade</p>
+        <h2 class="section-title" id="depoimentos-titulo">
+          Quem vive o projeto no dia a dia
+        </h2>
+      </div>
+
+      <div class="cards-grid-3" data-cms-testimonials>
+        {
+          visibleTestimonials.map((t, idx) => (
+            <blockquote class="quote-card" data-reveal data-reveal-delay={String(idx * 80)}>
+              <div>
+                <div class="quote-card__mark" aria-hidden="true">“</div>
+                <p class="quote-card__text">{t.quote}</p>
+              </div>
+              <footer class="quote-card__author">
+                <strong>{t.author}</strong>
+                <span>{t.role}</span>
+              </footer>
+            </blockquote>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. PATROCINADORES OFICIAIS -->
+  <section class="section" aria-labelledby="patrocinadores-home-titulo">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">Apoio que Transforma</p>
+          <h2 class="section-title" id="patrocinadores-home-titulo">
+            Empresas que acreditam no esporte de Martins Soares
+          </h2>
+          <p class="section-lead">
+            Cada patrocinador apoia uniformes, coletes, materiais de treino e viagens para
+            competições regionais. Clique em uma marca para falar com o parceiro no WhatsApp.
+          </p>
+        </div>
+        <a href="/patrocinadores" class="btn btn--primary">Quero ser patrocinador</a>
+      </div>
+    </div>
+
+    <div class="sponsors-marquee" aria-label="Carrossel de patrocinadores oficiais">
+      <div class="sponsors-marquee__track">
+        {
+          [...SPONSORS_LIST, ...SPONSORS_LIST].map((sp) => (
+            <a
+              href={`https://wa.me/${sp.whatsapp}?text=${encodeURIComponent('Olá! Vim pelo site oficial da Associação Rumo ao Esporte (REAL).')}`}
+              class="sponsor-pill"
+              target="_blank"
+              rel="noopener noreferrer"
+              title={`Falar com ${sp.name} no WhatsApp`}
+            >
+              <img src={sp.logo} alt={`Logo ${sp.name}`} loading="lazy" />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. INSTAGRAM SHOWCASE -->
+  <section class="section section--deep" aria-labelledby="instagram-titulo">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow eyebrow--gold">Acompanhe ao vivo</p>
+          <h2 class="section-title section-title--light" id="instagram-titulo">
+            Nosso dia a dia no {cms.contact.instagramHandle}
+          </h2>
+          <p class="section-lead section-lead--light">
+            Bastidores dos treinos, gols, convocações e homenagens aos nossos patrocinadores direto
+            no Instagram oficial da Associação REAL.
+          </p>
+        </div>
+        <a
+          href={cms.contact.instagramUrl}
+          class="btn btn--gold"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cms-href="contact.instagramUrl"
+        >
+          Seguir @rumoaoesporte2025
+        </a>
+      </div>
+
+      <div class="insta-strip" data-reveal>
+        {
+          instagramPreviewPhotos.map((item) => (
+            <a
+              href={cms.contact.instagramUrl}
+              class="insta-tile"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Ver publicações no Instagram: ${item.alt}`}
+            >
+              <img src={item.src} alt={item.alt} loading="lazy" />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

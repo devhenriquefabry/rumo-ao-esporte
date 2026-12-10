@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
+
+const { portalLinks, sectionPhotos } = DEFAULT_SITE_CMS_CONTENT;
+
+const categorias = [
+  { id: 'Sub-05 (Chupetinha)', idade: '3 a 5 anos', foco: 'Ludicidade, coordenação motora, equilíbrio e convívio inicial.' },
+  { id: 'Sub-07 (Fraldinha)', idade: '6 a 7 anos', foco: 'Domínio de bola, passes curtos, regras básicas e trabalho em equipe.' },
+  { id: 'Sub-09 (Pré-Mirim)', idade: '8 a 9 anos', foco: 'Fundamentos técnicos, noção de espaço em quadra/campo e jogos amistosos.' },
+  { id: 'Sub-11 (Mirim)', idade: '10 a 11 anos', foco: 'Tomada de decisão, posicionamento e participação em copas regionais.' },
+  { id: 'Sub-13 (Infantil)', idade: '12 a 13 anos', foco: 'Formação tática, preparação física orientada e responsabilidade coletiva.' },
+  { id: 'Sub-15 (Infanto)', idade: '14 a 15 anos', foco: 'Competitividade saudável, intensidade de jogo e intercâmbio regional.' },
+  { id: 'Sub-17 (Juvenil)', idade: '16 a 17 anos', foco: 'Alto rendimento juvenil, suporte para testes e encaminhamento esportivo.' },
+  { id: 'Adulto (+18)', idade: 'A partir de 18 anos', foco: 'Prática esportiva comunitária, campeonatos municipais e integração.' },
+];
+
+const eventosHistorico = [
+  { nome: '1ª Copa Kids de Pinheiro de Minas', categoria: 'Base Infantil & Mirim', local: 'Pinheiro de Minas — MG', img: '/images/hero-copa-kids.webp' },
+  { nome: '3º Torneio do Marcão', categoria: 'Futsal Regional', local: 'Alto Caparaó — MG', img: '/images/hero-torneio-caparao.webp' },
+  { nome: 'Amistosos Intermunicipais', categoria: 'Sub-09, Sub-11 e Sub-15', local: 'Manhumirim, Reduto e Ubá — MG', img: '/images/amistoso-manhumirim-2.webp' },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://rumoaoesporte.com.br/' },
+    { '@type': 'ListItem', position: 2, name: 'Modalidades', item: 'https://rumoaoesporte.com.br/modalidades' },
+  ],
+};
+---
+
+<BaseLayout
+  title="Modalidades e Categorias | Escolinha de Futebol Rumo ao Esporte (REAL)"
+  description="Conheça as categorias de futebol masculino e feminino da Associação REAL em Martins Soares-MG: Sub-05 Chupetinha até Sub-17 Juvenil, Adulto, campeonatos regionais e novos projetos."
+  canonicalPath="/modalidades"
+  extraSchema={breadcrumbSchema}
+>
+  <section class="page-hero brand-ribbon">
+    <div class="page-hero__bg" aria-hidden="true">
+      <img src="/images/futebol-acao-2.webp" alt="" />
+    </div>
+    <div class="container page-hero__inner">
+      <nav class="breadcrumb" aria-label="Caminho de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Modalidades</span>
+      </nav>
+      <p class="eyebrow eyebrow--gold">Formação Contínua</p>
+      <h1 class="page-hero__title">Modalidades, Categorias e Competições</h1>
+      <p class="page-hero__lead">
+        Treinos estruturados por idade, participação masculina e feminina, calendário de amistosos
+        e um sistema completo de campeonatos com súmula digital.
+      </p>
+    </div>
+  </section>
+
+  <!-- FUTEBOL DE BASE -->
+  <section class="section">
+    <div class="container split-grid">
+      <div data-reveal="left">
+        <p class="eyebrow">Carro-Chefe da Associação</p>
+        <h2 class="section-title">Futebol &amp; Futsal — Masculino e Feminino</h2>
+        <p class="section-lead" style="margin-bottom: 1.25rem;">
+          Atendemos crianças e adolescentes de Martins Soares e região em campo e quadra, com
+          alocação automática de turma de acordo com a data de nascimento de cada aluno.
+        </p>
+        <p style="color: var(--ink-muted); margin-bottom: 1.5rem;">
+          Todo aluno recebe carteirinha digital com QR Code para controle de presença na portaria e
+          nos treinos, garantindo tranquilidade total para os pais através do Portal do Responsável.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          <a href="/faca-parte" class="btn btn--primary">Inscrever aluno</a>
+          <a
+            href={portalLinks.eventsUrl}
+            class="btn btn--outline-navy"
+            data-cms-href="portalLinks.eventsUrl"
+          >
+            Portal de Eventos e Torneios
+          </a>
+        </div>
+      </div>
+
+      <div class="photo-collage" data-reveal="right">
+        <div class="photo-collage__main">
+          <img
+            src={sectionPhotos.futebolDestaque}
+            alt="Atleta juvenil da REAL em jogada durante torneio"
+            class="img-portrait"
+            loading="lazy"
+            data-cms-img="sectionPhotos.futebolDestaque"
+          />
+        </div>
+        <div class="photo-collage__side">
+          <div class="photo-collage__secondary">
+            <img
+              src={sectionPhotos.futebolFeminino}
+              alt="Atleta do futebol feminino da Associação REAL"
+              class="img-portrait"
+              loading="lazy"
+              data-cms-img="sectionPhotos.futebolFeminino"
+            />
+          </div>
+          <div class="photo-collage__badge">
+            <strong>Sub-05 a Adulto</strong>
+            <span>Alocação inteligente por faixa etária e acompanhamento individual</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABELA DE CATEGORIAS -->
+  <section class="section section--alt" aria-labelledby="tabela-categorias-titulo">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">Estrutura Oficial</p>
+          <h2 class="section-title" id="tabela-categorias-titulo">Faixas etárias atendidas</h2>
+        </div>
+      </div>
+
+      <div class="data-table-wrap" data-reveal>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Faixa Etária</th>
+              <th>Objetivo Pedagógico e Esportivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              categorias.map((cat) => (
+                <tr>
+                  <td><strong>{cat.id}</strong></td>
+                  <td>{cat.idade}</td>
+                  <td>{cat.foco}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPETIÇÕES REGIONAIS & NOVOS PROJETOS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">Experiência em Quadra e Campo</p>
+          <h2 class="section-title">Presença regional e novas frentes de lazer</h2>
+        </div>
+        <a
+          href={portalLinks.eventsUrl}
+          class="btn btn--navy"
+          data-cms-href="portalLinks.eventsUrl"
+        >
+          Ver Eventos Abertos
+        </a>
+      </div>
+
+      <div class="cards-grid-3" data-reveal>
+        {
+          eventosHistorico.map((ev) => (
+            <article class="news-card">
+              <div class="news-card__media">
+                <img src={ev.img} alt={ev.nome} loading="lazy" />
+              </div>
+              <div class="news-card__body">
+                <div class="news-card__meta">
+                  <span>{ev.categoria}</span>
+                  <span class="news-card__date">{ev.local}</span>
+                </div>
+                <h3 class="news-card__title">{ev.nome}</h3>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="info-card" style="margin-top: 2rem; background: var(--navy-900); color: #fff;" data-reveal>
+        <p class="eyebrow eyebrow--gold">Expansão Prevista no Estatuto (Art. 1º)</p>
+        <h3 style="color: #fff; font-family: var(--font-display); font-size: 1.35rem;">
+          Esporte para toda a comunidade: novas modalidades e projetos para idosos
+        </h3>
+        <p style="color: rgba(235, 243, 252, 0.88);">
+          Além do futebol e futsal de base, o Estatuto da REAL prevê a ampliação contínua para novas
+          modalidades esportivas conforme demanda da comunidade, organização de corridas e
+          torneios regionais e atividades físicas voltadas para a saúde e bem-estar dos idosos de
+          Martins Soares.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

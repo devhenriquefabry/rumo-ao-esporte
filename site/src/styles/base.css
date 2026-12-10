@@ -1,0 +1,273 @@
+/* ==========================================================================
+   Base Reset, Tipografia Editorial & Utilitários Estruturais
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--navy-950);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background-color: var(--surface);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+picture,
+video,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote {
+  margin: 0;
+}
+
+/* Foco acessível em todo o site */
+:focus-visible {
+  outline: 3px solid var(--gold-500);
+  outline-offset: 3px;
+}
+
+/* Skip link para leitores de tela e teclado */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 999;
+  padding: 0.75rem 1.25rem;
+  background: var(--navy-700);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Tipografia Hierárquica */
+.font-display,
+h1,
+h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+h3,
+h4,
+.font-ui {
+  font-family: var(--font-ui);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green-600);
+  margin-bottom: 0.85rem;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--green-500), var(--gold-500));
+  flex-shrink: 0;
+}
+
+.eyebrow--gold {
+  color: var(--gold-400);
+}
+
+.eyebrow--gold::before {
+  background: linear-gradient(90deg, var(--gold-500), var(--green-400));
+}
+
+.section-title {
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  color: var(--navy-900);
+  margin-bottom: 1rem;
+}
+
+.section-title--light {
+  color: #ffffff;
+}
+
+.section-lead {
+  font-family: var(--font-ui);
+  font-size: clamp(1rem, 1.3vw, 1.16rem);
+  line-height: 1.65;
+  color: var(--ink-muted);
+  max-width: 64ch;
+}
+
+.section-lead--light {
+  color: rgba(236, 243, 252, 0.86);
+}
+
+/* Containers & Seções */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.container--narrow {
+  max-width: var(--container-narrow);
+}
+
+.section {
+  position: relative;
+  padding-block: var(--section-py);
+}
+
+.section--alt {
+  background-color: var(--surface-alt);
+}
+
+.section--navy {
+  background-color: var(--navy-900);
+  color: #ffffff;
+}
+
+.section--deep {
+  background: linear-gradient(150deg, var(--navy-950) 0%, var(--navy-700) 100%);
+  color: #ffffff;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+  margin-bottom: clamp(2.25rem, 4vw, 3.5rem);
+}
+
+.section-head__text {
+  max-width: 680px;
+}
+
+.section-head--center {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.section-head--center .eyebrow {
+  justify-content: center;
+}
+
+.section-head--center .section-lead {
+  margin-inline: auto;
+}
+
+/* Faixas diagonais da marca (inspirado na identidade geométrica da Proposta REAL) */
+.brand-ribbon {
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-ribbon::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: min(360px, 42vw);
+  height: 12px;
+  background: linear-gradient(
+    90deg,
+    var(--navy-700) 0 34%,
+    var(--gold-500) 34% 66%,
+    var(--green-500) 66% 100%
+  );
+  transform: skewX(-24deg);
+  transform-origin: bottom left;
+  pointer-events: none;
+}
+
+/* Enquadramento seguro para retratos de atletas */
+.img-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.img-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

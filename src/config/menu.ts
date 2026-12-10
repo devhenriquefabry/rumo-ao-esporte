@@ -11,7 +11,8 @@ import {
     ScanLine,
     MessageCircle,
     Trophy,
-    Medal
+    Medal,
+    Globe
 } from 'lucide-react';
 
 export interface MenuItem {
@@ -106,6 +107,11 @@ export const ADMIN_MENU_ITEMS: MenuItem[] = [
         path: '/admin/documentos',
         label: 'Documentos',
         icon: FolderOpen
+    },
+    {
+        path: '/admin/site',
+        label: 'Site Institucional',
+        icon: Globe
     },
     {
         path: '/admin/settings',

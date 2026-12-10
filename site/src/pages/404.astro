@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
+
+const { portalLinks } = DEFAULT_SITE_CMS_CONTENT;
+---
+
+<BaseLayout
+  title="Página não encontrada | Associação Rumo ao Esporte e ao Lazer (REAL)"
+  description="O endereço solicitado não foi encontrado no site da Associação REAL. Volte para a página inicial ou acesse o Portal do Responsável."
+  canonicalPath="/404"
+>
+  <section class="section">
+    <div class="container container--narrow" style="text-align: center; padding-block: 3rem;">
+      <img
+        src="/brand/escudo-real.webp"
+        alt="Escudo Associação REAL"
+        width="96"
+        height="96"
+        style="margin: 0 auto 1.5rem;"
+      />
+      <p class="eyebrow" style="justify-content: center;">Erro 404</p>
+      <h1 class="section-title">Ops! Esta página saiu de campo.</h1>
+      <p class="section-lead" style="margin: 0 auto 2rem;">
+        Não encontramos o endereço que você tentou acessar. Escolha um dos caminhos abaixo para
+        continuar navegando.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem;">
+        <a href="/" class="btn btn--navy">Voltar para o Início</a>
+        <a href="/faca-parte" class="btn btn--primary">Como Fazer Parte</a>
+        <a
+          href={portalLinks.studentLoginUrl}
+          class="btn btn--outline-navy"
+          data-cms-href="portalLinks.studentLoginUrl"
+        >
+          Portal do Responsável
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

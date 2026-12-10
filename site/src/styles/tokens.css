@@ -1,0 +1,74 @@
+/* ==========================================================================
+   Associação Rumo ao Esporte e ao Lazer (REAL) — Design Tokens
+   Fidelidade absoluta à identidade visual oficial (PADRÃO DE CORES E FONTES)
+   ========================================================================== */
+
+:root {
+  /* Paleta Oficial REAL */
+  --navy-950: #001429;
+  --navy-900: #001f42;
+  --navy-800: #002852;
+  --navy-700: #003366; /* Azul escuro oficial: Confiança, seriedade */
+  --navy-600: #0b4680;
+  --navy-100: #e7eef7;
+  --navy-50: #f2f6fb;
+
+  --green-700: #146c2a;
+  --green-600: #1e8a38;
+  --green-500: #28a745; /* Verde oficial: Esperança, ação */
+  --green-400: #38c159;
+  --green-100: #e6f6ea;
+
+  --gold-700: #8f6908;
+  --gold-600: #b88910;
+  --gold-500: #d4a017; /* Dourado oficial: Superação, virtude */
+  --gold-400: #eab82e;
+  --gold-100: #fcf4dc;
+
+  /* Neutros & Superfícies */
+  --ink: #0a131f;
+  --ink-secondary: #2c3e52;
+  --ink-muted: #526478;
+  --surface: #ffffff;
+  --surface-alt: #f4f7fb;
+  --surface-warm: #fafbfd;
+  --border: rgba(0, 51, 102, 0.12);
+  --border-strong: rgba(0, 51, 102, 0.22);
+
+  /* Tipografia */
+  --font-display: 'Unbounded', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'Merriweather Sans', system-ui, -apple-system, sans-serif;
+
+  /* Espaçamento & Layout */
+  --container-max: 1240px;
+  --container-narrow: 920px;
+  --gutter: clamp(1rem, 3vw, 2rem);
+  --section-py: clamp(4rem, 7vw, 6.5rem);
+
+  /* Raios & Sombras */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 3px rgba(0, 27, 56, 0.06);
+  --shadow-sm: 0 4px 14px rgba(0, 27, 56, 0.08);
+  --shadow-md: 0 12px 32px rgba(0, 27, 56, 0.11);
+  --shadow-lg: 0 22px 54px rgba(0, 20, 41, 0.18);
+  --shadow-navy: 0 14px 36px rgba(0, 51, 102, 0.28);
+
+  /* Transições */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Z-index */
+  --z-base: 1;
+  --z-sticky: 40;
+  --z-floating: 95;
+  --z-header: 100;
+  --z-dropdown: 120;
+  --z-drawer: 140;
+  --z-modal: 200;
+}

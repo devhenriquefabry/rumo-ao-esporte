@@ -1,0 +1,122 @@
+---
+import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
+
+const { contact, portalLinks } = DEFAULT_SITE_CMS_CONTENT;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img
+            src="/brand/escudo-real.webp"
+            alt="Escudo Associação Rumo ao Esporte e ao Lazer"
+            width="58"
+            height="58"
+            loading="lazy"
+          />
+          <div>
+            <strong>Associação Rumo ao Esporte e ao Lazer</strong>
+            <span>REAL • Esporte, Cultura, Lazer e Saúde</span>
+          </div>
+        </div>
+        <p class="footer-desc">
+          Associação privada sem fins lucrativos dedicada à inclusão social, formação cidadã e
+          desenvolvimento esportivo de crianças, jovens e famílias em Martins Soares-MG e região.
+        </p>
+        <p style="font-family: var(--font-ui); font-size: 0.82rem; color: rgba(255,255,255,0.72);">
+          CNPJ: <span data-cms-text="contact.cnpj">{contact.cnpj}</span>
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Institucional</h4>
+        <ul class="footer-links">
+          <li><a href="/">Início</a></li>
+          <li><a href="/sobre">Sobre a Associação</a></li>
+          <li><a href="/modalidades">Modalidades e Categorias</a></li>
+          <li><a href="/galeria">Galeria de Fotos</a></li>
+          <li><a href="/patrocinadores">Patrocinadores</a></li>
+          <li><a href="/transparencia">Transparência e Estatuto</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Sistema e Inscrição</h4>
+        <ul class="footer-links">
+          <li><a href="/faca-parte">Como Fazer Parte</a></li>
+          <li>
+            <a href={portalLinks.registrationUrl} data-cms-href="portalLinks.registrationUrl">
+              Formulário de Inscrição
+            </a>
+          </li>
+          <li>
+            <a href={portalLinks.studentLoginUrl} data-cms-href="portalLinks.studentLoginUrl">
+              Portal do Responsável / Aluno
+            </a>
+          </li>
+          <li>
+            <a href={portalLinks.eventsUrl} data-cms-href="portalLinks.eventsUrl">
+              Eventos e Campeonatos
+            </a>
+          </li>
+          <li>
+            <a href={portalLinks.teacherUrl} data-cms-href="portalLinks.teacherUrl">
+              Área do Professor
+            </a>
+          </li>
+          <li>
+            <a href={portalLinks.adminLoginUrl} data-cms-href="portalLinks.adminLoginUrl">
+              Painel Administrativo
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Atendimento e Sede</h4>
+        <ul class="footer-links">
+          <li>
+            <span data-cms-text="contact.address">{contact.address}</span><br />
+            <span data-cms-text="contact.cityState">{contact.cityState}</span> • CEP{' '}
+            <span data-cms-text="contact.cep">{contact.cep}</span>
+          </li>
+          <li>
+            <a
+              href={`https://wa.me/${contact.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp: <span data-cms-text="contact.whatsappFormatted">{contact.whatsappFormatted}</span>
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${contact.email}`} data-cms-text="contact.email">
+              {contact.email}
+            </a>
+          </li>
+          <li>
+            <a
+              href={contact.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cms-href="contact.instagramUrl"
+            >
+              Instagram: <span data-cms-text="contact.instagramHandle">{contact.instagramHandle}</span>
+            </a>
+          </li>
+          <li><a href="/contato">Enviar mensagem ou ver mapa</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>
+        © {year} Associação Rumo ao Esporte e ao Lazer (REAL). Todos os direitos reservados.
+      </p>
+      <p>Fundada em 10 de abril de 2025 • Martins Soares, Minas Gerais</p>
+    </div>
+  </div>
+</footer>

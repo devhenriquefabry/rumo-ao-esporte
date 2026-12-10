@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Animações dinâmicas e respeitosas a prefers-reduced-motion
+   ========================================================================== */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.72s var(--ease-out),
+    transform 0.72s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-reveal='left'] {
+  transform: translateX(-28px);
+}
+
+[data-reveal='right'] {
+  transform: translateX(28px);
+}
+
+[data-reveal='scale'] {
+  transform: scale(0.95);
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* Fallback caso JS demore ou esteja desativado */
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hero Ken Burns suave */
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.075) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+.hero-slide.is-active .hero-slide__img {
+  animation: heroKenBurns 9s linear forwards;
+}
+
+/* Marquee contínua de patrocinadores */
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.sponsors-marquee__track {
+  animation: marqueeScroll 38s linear infinite;
+}
+
+.sponsors-marquee:hover .sponsors-marquee__track,
+.sponsors-marquee:focus-within .sponsors-marquee__track {
+  animation-play-state: paused;
+}
+
+/* Entrada suave de painéis de abas */
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.category-panel.is-active {
+  animation: panelFadeIn 0.35s var(--ease-out);
+}
+
+/* Respeito total à acessibilidade de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .hero-slide.is-active .hero-slide__img {
+    animation: none !important;
+  }
+
+  .sponsors-marquee__track {
+    animation: none !important;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

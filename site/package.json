@@ -1,0 +1,18 @@
+{
+  "name": "rumo-ao-esporte-site",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site institucional oficial da Associação Rumo ao Esporte e ao Lazer (REAL) - Martins Soares/MG",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4321",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4321",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "astro": "^5.5.0"
+  }
+}

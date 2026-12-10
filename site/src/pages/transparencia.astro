@@ -1,0 +1,198 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
+
+const { contact } = DEFAULT_SITE_CMS_CONTENT;
+
+const orgaos = [
+  {
+    nome: 'Assembleia Geral',
+    papel: 'Órgão soberano formado pelos associados em pleno gozo de seus direitos, responsável pela eleição da diretoria e grandes deliberações.',
+  },
+  {
+    nome: 'Diretoria Executiva',
+    papel: 'Composta por Presidente, Vice-Presidente, Secretário e Tesoureiro, administra os departamentos esportivos, contratos, parcerias e orçamento.',
+  },
+  {
+    nome: 'Conselho Fiscal',
+    papel: 'Composto por 3 membros eleitos para fiscalizar a gestão financeira, analisar livros contábeis e emitir pareceres sobre prestação de contas.',
+  },
+  {
+    nome: 'Conselho Deliberativo',
+    papel: 'Previsto estatutariamente para deliberação estratégica, aprovação de contas e acompanhamento do cumprimento dos objetivos sociais.',
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://rumoaoesporte.com.br/' },
+    { '@type': 'ListItem', position: 2, name: 'Transparência', item: 'https://rumoaoesporte.com.br/transparencia' },
+  ],
+};
+---
+
+<BaseLayout
+  title="Transparência, Estatuto Social e Proteção ECA | Associação REAL"
+  description="Consulte o Estatuto Social em PDF, CNPJ 60.642.277/0001-40, órgãos de governança, política de prestação de contas e compromisso com o Estatuto da Criança e do Adolescente (ECA)."
+  canonicalPath="/transparencia"
+  extraSchema={breadcrumbSchema}
+>
+  <section class="page-hero brand-ribbon">
+    <div class="page-hero__bg" aria-hidden="true">
+      <img src="/images/amistoso-reduto-torcida.webp" alt="" />
+    </div>
+    <div class="container page-hero__inner">
+      <nav class="breadcrumb" aria-label="Caminho de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Transparência</span>
+      </nav>
+      <p class="eyebrow eyebrow--gold">Seriedade &amp; Governança</p>
+      <h1 class="page-hero__title">Transparência, Estatuto e Proteção Infantil</h1>
+      <p class="page-hero__lead">
+        A Associação Rumo ao Esporte e ao Lazer (REAL) atua em estrita conformidade jurídica, sem
+        fins lucrativos, com prestação de contas aberta e proteção integral às crianças e jovens.
+      </p>
+    </div>
+  </section>
+
+  <!-- DADOS OFICIAIS + ESTATUTO PDF -->
+  <section class="section">
+    <div class="container split-grid">
+      <div class="info-card" data-reveal="left">
+        <p class="eyebrow">Registro Jurídico</p>
+        <h2 class="section-title" style="font-size: 1.75rem;">Identificação Oficial</h2>
+        <div class="data-table-wrap" style="margin-top: 1rem;">
+          <table class="data-table">
+            <tbody>
+              <tr>
+                <th>Razão Social</th>
+                <td>Associação Rumo ao Esporte e ao Lazer (REAL)</td>
+              </tr>
+              <tr>
+                <th>Natureza Jurídica</th>
+                <td>Associação privada sem fins lucrativos</td>
+              </tr>
+              <tr>
+                <th>CNPJ</th>
+                <td data-cms-text="contact.cnpj">{contact.cnpj}</td>
+              </tr>
+              <tr>
+                <th>Data de Fundação</th>
+                <td>10 de abril de 2025</td>
+              </tr>
+              <tr>
+                <th>Sede</th>
+                <td>
+                  <span data-cms-text="contact.address">{contact.address}</span>,{' '}
+                  <span data-cms-text="contact.cityState">{contact.cityState}</span> — CEP{' '}
+                  <span data-cms-text="contact.cep">{contact.cep}</span>
+                </td>
+              </tr>
+              <tr>
+                <th>Registro</th>
+                <td>Cartório de Títulos e Documentos — Comarca de Manhumirim/MG</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="info-card" style="background: var(--navy-900); color: #fff;" data-reveal="right">
+        <p class="eyebrow eyebrow--gold">Documento Público</p>
+        <h3 style="color: #fff; font-family: var(--font-display); font-size: 1.55rem;">
+          Estatuto Social da Associação REAL
+        </h3>
+        <p style="color: rgba(235, 243, 252, 0.9); margin-bottom: 1.25rem;">
+          Consulte na íntegra os 51 artigos que regem nossa entidade: áreas de atuação, direitos e
+          deveres dos associados, gratuidade pelo CadÚnico, governança, fundo emergencial e regras
+          de proteção ao menor.
+        </p>
+        <p style="color: rgba(235, 243, 252, 0.8); margin-bottom: 1.75rem; font-size: 0.9rem;">
+          Conforme os Arts. 29 e 30 do Estatuto, a gestão financeira possui balanços anuais e
+          qualquer associado pode solicitar prestação de contas detalhada a cada 6 meses.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.8rem;">
+          <a
+            href="/docs/estatuto-social-real.pdf"
+            class="btn btn--gold btn--lg"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Abrir Estatuto Social (PDF)
+          </a>
+          <a
+            href="/docs/estatuto-social-real.pdf"
+            download="estatuto-social-real.pdf"
+            class="btn btn--outline-light btn--lg"
+          >
+            Baixar PDF
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GOVERNANÇA -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">Capítulo III do Estatuto</p>
+          <h2 class="section-title">Estrutura de Administração</h2>
+        </div>
+      </div>
+
+      <div class="cards-grid-4" data-reveal>
+        {
+          orgaos.map((org) => (
+            <article class="info-card">
+              <h3>{org.nome}</h3>
+              <p>{org.papel}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- PROTEÇÃO ECA -->
+  <section class="section">
+    <div class="container container--narrow">
+      <article class="info-card" style="border-left: 5px solid var(--green-500);" data-reveal>
+        <p class="eyebrow">Capítulo V • Arts. 31 a 37 do Estatuto</p>
+        <h2 class="section-title" style="font-size: 1.85rem;">
+          Compromisso Inegociável com o ECA (Proteção a Crianças e Adolescentes)
+        </h2>
+        <ul class="pillars-list" style="margin-bottom: 0;">
+          <li>
+            <span class="pillars-list__check" aria-hidden="true">✓</span>
+            <span>
+              <strong>Idoneidade da equipe (Art. 35):</strong> todos os voluntários e
+              profissionais que atuam diretamente com menores apresentam certidão negativa de
+              antecedentes criminais.
+            </span>
+          </li>
+          <li>
+            <span class="pillars-list__check" aria-hidden="true">✓</span>
+            <span>
+              <strong>Autorização formal para eventos (Art. 36):</strong> participação em jogos
+              externos e deslocamentos exige autorização expressa e assinatura dos pais ou
+              responsáveis.
+            </span>
+          </li>
+          <li>
+            <span class="pillars-list__check" aria-hidden="true">✓</span>
+            <span>
+              <strong>Ambiente seguro e tolerância zero (Art. 34):</strong> adoção de medidas
+              preventivas rigorosas contra qualquer forma de violência, maus-tratos ou exploração
+              infantil.
+            </span>
+          </li>
+        </ul>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

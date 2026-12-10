@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
+
+const { contact } = DEFAULT_SITE_CMS_CONTENT;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://rumoaoesporte.com.br/' },
+    { '@type': 'ListItem', position: 2, name: 'Contato', item: 'https://rumoaoesporte.com.br/contato' },
+  ],
+};
+---
+
+<BaseLayout
+  title="Contato e Localização em Martins Soares-MG | Associação REAL"
+  description="Fale com a Associação Rumo ao Esporte e ao Lazer (REAL) pelo WhatsApp (33) 99978-6088, e-mail rumoaoesporte@gmail.com ou visite nossa sede na Av. Cota Emerick, 87, Martins Soares-MG."
+  canonicalPath="/contato"
+  extraSchema={breadcrumbSchema}
+>
+  <section class="page-hero brand-ribbon">
+    <div class="page-hero__bg" aria-hidden="true">
+      <img src="/images/sobre-treinador-base.webp" alt="" />
+    </div>
+    <div class="container page-hero__inner">
+      <nav class="breadcrumb" aria-label="Caminho de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Contato</span>
+      </nav>
+      <p class="eyebrow eyebrow--gold">Atendimento à Comunidade</p>
+      <h1 class="page-hero__title">Fale com a Associação REAL</h1>
+      <p class="page-hero__lead">
+        Tire dúvidas sobre inscrições, horários de treino, Bolsa Social pelo CadÚnico, torneios ou
+        propostas de patrocínio.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cards-grid-4" style="margin-bottom: 3rem;" data-reveal>
+        <article class="info-card">
+          <h3>WhatsApp Oficial</h3>
+          <p style="margin-bottom: 0.9rem;">
+            Atendimento direto com a secretaria e diretoria para pais e parceiros.
+          </p>
+          <a
+            href={`https://wa.me/${contact.whatsapp}`}
+            class="btn btn--primary btn--sm"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span data-cms-text="contact.whatsappFormatted">{contact.whatsappFormatted}</span>
+          </a>
+        </article>
+
+        <article class="info-card">
+          <h3>E-mail Institucional</h3>
+          <p style="margin-bottom: 0.9rem;">
+            Para documentos, convênios, ofícios e atendimento administrativo.
+          </p>
+          <a
+            href={`mailto:${contact.email}`}
+            class="btn btn--outline-navy btn--sm"
+            data-cms-text="contact.email"
+          >
+            {contact.email}
+          </a>
+        </article>
+
+        <article class="info-card">
+          <h3>Instagram</h3>
+          <p style="margin-bottom: 0.9rem;">
+            Acompanhe fotos dos jogos, convocações e bastidores semanais.
+          </p>
+          <a
+            href={contact.instagramUrl}
+            class="btn btn--outline-navy btn--sm"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cms-href="contact.instagramUrl"
+          >
+            <span data-cms-text="contact.instagramHandle">{contact.instagramHandle}</span>
+          </a>
+        </article>
+
+        <article class="info-card">
+          <h3>Sede em Martins Soares</h3>
+          <p>
+            <span data-cms-text="contact.address">{contact.address}</span><br />
+            <span data-cms-text="contact.cityState">{contact.cityState}</span> •{' '}
+            <span data-cms-text="contact.cep">{contact.cep}</span><br />
+            <small data-cms-text="contact.officeHours">{contact.officeHours}</small>
+          </p>
+        </article>
+      </div>
+
+      <div class="contact-grid">
+        <form
+          class="form-box"
+          data-contact-whatsapp-form
+          data-whatsapp-number={contact.whatsapp}
+          data-reveal="left"
+        >
+          <p class="eyebrow">Mensagem Rápida</p>
+          <h2 class="section-title" style="font-size: 1.65rem;">Envie sua mensagem pelo WhatsApp</h2>
+          <p style="color: var(--ink-muted); font-size: 0.92rem; margin-bottom: 1.35rem;">
+            Preencha os campos abaixo e o site abre o WhatsApp da Associação já com o resumo pronto
+            para agilizar seu atendimento.
+          </p>
+
+          <div class="field-group">
+            <label for="contato-nome">Seu nome completo *</label>
+            <input
+              id="contato-nome"
+              name="nome"
+              type="text"
+              class="field-control"
+              placeholder="Ex.: Maria Aparecida Silva"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="contato-telefone">Seu telefone / WhatsApp</label>
+            <input
+              id="contato-telefone"
+              name="telefone"
+              type="tel"
+              class="field-control"
+              placeholder="(33) 99999-9999"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="contato-assunto">Assunto</label>
+            <select id="contato-assunto" name="assunto" class="field-control">
+              <option value="Inscrição de novo aluno">Inscrição de novo aluno</option>
+              <option value="Bolsa Social (CadÚnico)">Bolsa Social (CadÚnico)</option>
+              <option value="Portal do Responsável / Mensalidades">
+                Portal do Responsável / Mensalidades
+              </option>
+              <option value="Quero ser patrocinador">Quero ser patrocinador</option>
+              <option value="Campeonatos e amistosos">Campeonatos e amistosos</option>
+              <option value="Outros assuntos">Outros assuntos</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="contato-mensagem">Mensagem *</label>
+            <textarea
+              id="contato-mensagem"
+              name="mensagem"
+              rows="4"
+              class="field-control"
+              placeholder="Conte como podemos ajudar..."
+              required
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--lg" style="width: 100%;">
+            Enviar mensagem no WhatsApp
+          </button>
+        </form>
+
+        <div data-reveal="right">
+          <iframe
+            class="map-frame"
+            title="Localização da Associação Rumo ao Esporte e ao Lazer em Martins Soares - MG"
+            src="https://maps.google.com/maps?q=Av.%20Cota%20Emerick,%2087,%20Centro,%20Martins%20Soares%20-%20MG&t=&z=16&ie=UTF8&iwloc=&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

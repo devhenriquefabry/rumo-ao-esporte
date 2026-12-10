@@ -159,6 +159,13 @@ service cloud.firestore {
       allow read, update, delete: if isStaff();
     }
 
+    // ---------- Conteúdo do Site Institucional (CMS sem código) ----------
+
+    match /site_cms/{docId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
     // ---------- Configurações ----------
 
     match /system_settings/{id} {

@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
+
+const photos = DEFAULT_SITE_CMS_CONTENT.gallery.filter((p) => p.visible);
+const albums = ['Todas', ...Array.from(new Set(photos.map((p) => p.album)))];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://rumoaoesporte.com.br/' },
+    { '@type': 'ListItem', position: 2, name: 'Galeria', item: 'https://rumoaoesporte.com.br/galeria' },
+  ],
+};
+---
+
+<BaseLayout
+  title="Galeria de Fotos | Associação Rumo ao Esporte e ao Lazer (REAL)"
+  description="Fotos oficiais de campeonatos, amistosos em Manhumirim, Reduto, Alto Caparaó e Pinheiro de Minas, ensaios dos atletas e ações sociais da Associação REAL."
+  canonicalPath="/galeria"
+  extraSchema={breadcrumbSchema}
+>
+  <section class="page-hero brand-ribbon">
+    <div class="page-hero__bg" aria-hidden="true">
+      <img src="/images/hero-torneio-caparao.webp" alt="" />
+    </div>
+    <div class="container page-hero__inner">
+      <nav class="breadcrumb" aria-label="Caminho de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Galeria</span>
+      </nav>
+      <p class="eyebrow eyebrow--gold">Arquivo Fotográfico Oficial</p>
+      <h1 class="page-hero__title">Galeria de Fotos e Momentos</h1>
+      <p class="page-hero__lead">
+        Registros reais das nossas equipes nos treinos, torneios regionais e encontros com as
+        famílias. Clique em qualquer imagem para ampliar.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="category-tabs" data-gallery-filters role="group" aria-label="Filtrar fotos por álbum">
+        {
+          albums.map((album, idx) => (
+            <button
+              type="button"
+              class={`category-tab${idx === 0 ? ' is-active' : ''}`}
+              data-album-filter={album}
+            >
+              {album}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="gallery-full-grid" data-cms-gallery-full>
+        {
+          photos.map((photo, idx) => (
+            <button
+              type="button"
+              class="gallery-card"
+              data-lightbox-src={photo.url}
+              data-lightbox-caption={photo.caption}
+              data-lightbox-album={photo.album}
+              data-album={photo.album}
+              data-index={String(idx)}
+              aria-label={`Ampliar foto: ${photo.caption}`}
+            >
+              <img src={photo.url} alt={photo.caption} loading="lazy" />
+              <div class="gallery-card__overlay">
+                <span class="gallery-card__album">
+                  {photo.event ? `${photo.album} • ${photo.event}` : photo.album}
+                </span>
+                <span class="gallery-card__caption">{photo.caption}</span>
+              </div>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

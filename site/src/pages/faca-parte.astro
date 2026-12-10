@@ -1,0 +1,304 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
+
+const { sectionPhotos, portalLinks, contact } = DEFAULT_SITE_CMS_CONTENT;
+
+const faqItems = [
+  {
+    question: 'Qual a idade mínima e máxima para participar da Associação REAL?',
+    answer:
+      'Atendemos crianças a partir de 3 anos de idade (categoria Sub-05 Chupetinha) até jovens de 17 anos (Sub-17 Juvenil), além da categoria Adulto (+18), no futebol masculino e feminino.',
+  },
+  {
+    question: 'Como funciona a Bolsa Social gratuita pelo CadÚnico?',
+    answer:
+      'Conforme o Art. 4º §1º do nosso Estatuto Social, crianças e adolescentes em situação de vulnerabilidade financeira participam dos projetos sem o pagamento de mensalidades, mediante apresentação do Cadastro Único (CadÚnico) atualizado comprovando renda per capita de até 1/3 do salário mínimo vigente.',
+  },
+  {
+    question: 'Como funciona o processo após enviar o formulário de inscrição?',
+    answer:
+      'Após preencher os dados do responsável e do atleta no sistema, a Diretoria analisa a inscrição, confirma a turma pela idade do aluno e libera o acesso ao Portal do Responsável com carteirinha digital, horários e comunicados.',
+  },
+  {
+    question: 'Já sou associado ou responsável: onde entro para ver carteirinha e boletos?',
+    answer:
+      'Acesse diretamente o Portal do Responsável / Aluno clicando no botão "Entrar" no topo do site ou no card "Já sou associado" abaixo. Lá você acessa carteirinha QR Code, horários, convocações de jogos, loja e financeiro.',
+  },
+  {
+    question: 'Como funcionam as viagens e campeonatos fora da cidade?',
+    answer:
+      'Seguindo o Estatuto da Criança e do Adolescente (ECA — Art. 74), qualquer participação em jogos externos, amistosos ou campeonatos exige autorização formal prévia do pai ou responsável, feita diretamente de forma digital pelo Portal do Aluno.',
+  },
+  {
+    question: 'E se a família passar por dificuldade financeira temporária?',
+    answer:
+      'O associado em dia pode solicitar à diretoria a suspensão temporária de mensalidades por até 4 meses em caso de desemprego ou dificuldade comprovada pelo CadÚnico (Art. 7º, inciso IV do Estatuto), preservando a vaga do atleta.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://rumoaoesporte.com.br/' },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Faça Parte',
+      item: 'https://rumoaoesporte.com.br/faca-parte',
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Faça Parte e Inscrições | Associação Rumo ao Esporte e ao Lazer (REAL)"
+  description="Saiba como inscrever seu filho na Associação Rumo ao Esporte em Martins Soares-MG, conheça a Bolsa Social gratuita via CadÚnico e acesse o formulário de inscrição ou o Portal do Responsável."
+  canonicalPath="/faca-parte"
+  extraSchema={[faqSchema, breadcrumbSchema]}
+>
+  <section class="page-hero brand-ribbon">
+    <div class="page-hero__bg" aria-hidden="true">
+      <img
+        src={sectionPhotos.facaParteBanner}
+        alt=""
+        data-cms-img="sectionPhotos.facaParteBanner"
+      />
+    </div>
+    <div class="container page-hero__inner">
+      <nav class="breadcrumb" aria-label="Caminho de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Faça Parte</span>
+      </nav>
+      <p class="eyebrow eyebrow--gold">Adesão e Acesso ao Sistema</p>
+      <h1 class="page-hero__title">Como fazer parte da Associação REAL</h1>
+      <p class="page-hero__lead">
+        Preparamos um passo a passo simples para você entender como funciona a entrada de novos
+        atletas, solicitar bolsa social pelo CadÚnico ou entrar diretamente no Portal do
+        Responsável.
+      </p>
+    </div>
+  </section>
+
+  <!-- ESCOLHA SEU CAMINHO -->
+  <section class="section" aria-labelledby="escolha-caminho-titulo">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <p class="eyebrow">Acesso Direto</p>
+        <h2 class="section-title" id="escolha-caminho-titulo">
+          Qual opção melhor atende você hoje?
+        </h2>
+      </div>
+
+      <div class="choice-grid">
+        <article class="choice-card choice-card--new" data-reveal="left">
+          <div>
+            <p class="eyebrow eyebrow--gold">Quero me inscrever</p>
+            <h3 class="choice-card__title">Novo Aluno / Nova Inscrição</h3>
+            <p style="color: rgba(235, 243, 252, 0.88);">
+              Indicado para famílias que estão chegando agora ou renovando a participação para a
+              temporada atual em Martins Soares-MG.
+            </p>
+            <ul class="choice-card__list">
+              <li>✓ Preenchimento 100% online em poucos minutos</li>
+              <li>✓ Cadastro do responsável e de um ou mais atletas</li>
+              <li>✓ Envio da foto de rosto e ficha de saúde</li>
+              <li>✓ Assinatura digital do termo de participação</li>
+            </ul>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+            <a
+              href={portalLinks.registrationUrl}
+              class="btn btn--primary btn--lg"
+              data-cms-href="portalLinks.registrationUrl"
+              id="btn-ir-formulario-inscricao"
+            >
+              Ir para o Formulário de Inscrição
+            </a>
+          </div>
+        </article>
+
+        <article class="choice-card choice-card--member" data-reveal="right">
+          <div>
+            <p class="eyebrow">Já tenho cadastro</p>
+            <h3 class="choice-card__title">Já Sou Associado / Responsável</h3>
+            <p style="color: var(--ink-muted);">
+              Se você já concluiu a inscrição na Associação REAL, entre com seu nome completo ou
+              e-mail cadastrado no Portal do Aluno e Responsável.
+            </p>
+            <ul class="choice-card__list" style="color: var(--ink-secondary);">
+              <li>✓ Carteirinha digital com QR Code oficial</li>
+              <li>✓ Horários das turmas e frequência nas chamadas</li>
+              <li>✓ Autorização digital para jogos e viagens</li>
+              <li>✓ Boletos, Pix, contrato e loja oficial</li>
+            </ul>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+            <a
+              href={portalLinks.studentLoginUrl}
+              class="btn btn--navy btn--lg"
+              data-cms-href="portalLinks.studentLoginUrl"
+              id="btn-entrar-portal-responsavel"
+            >
+              Entrar no Portal do Responsável
+            </a>
+            <a
+              href={portalLinks.eventsUrl}
+              class="btn btn--outline-navy btn--lg"
+              data-cms-href="portalLinks.eventsUrl"
+            >
+              Área de Eventos
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- JORNADA EM 3 PASSOS -->
+  <section class="section section--alt" aria-labelledby="passos-titulo">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">Como Funciona</p>
+          <h2 class="section-title" id="passos-titulo">Da inscrição ao primeiro treino em 3 passos</h2>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card" data-reveal data-reveal-delay="0">
+          <span class="step-card__num">01</span>
+          <h3>Preenchimento da Ficha Online</h3>
+          <p>
+            No formulário oficial, informe os dados do pai ou responsável, endereço, contatos de
+            WhatsApp, dados do atleta, alergias/cuidados médicos e envie a foto do aluno.
+          </p>
+        </article>
+
+        <article class="step-card" data-reveal data-reveal-delay="90">
+          <span class="step-card__num">02</span>
+          <h3>Aprovação da Diretoria e Turma</h3>
+          <p>
+            Conforme o Art. 6º do Estatuto, nossa Diretoria valida os registros, aloca o aluno na
+            faixa etária correspondente (Sub-05 a Adulto) e envia a confirmação via WhatsApp.
+          </p>
+        </article>
+
+        <article class="step-card" data-reveal data-reveal-delay="180">
+          <span class="step-card__num">03</span>
+          <h3>Acesso Total ao Portal REAL</h3>
+          <p>
+            Com a matrícula aprovada, o responsável recebe as credenciais de login para acompanhar
+            a carteirinha digital, horários de treino, convocações e mensalidades.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKLIST & BOLSA SOCIAL -->
+  <section class="section" aria-labelledby="checklist-titulo">
+    <div class="container split-grid">
+      <div class="info-card" data-reveal="left">
+        <p class="eyebrow">Antes de Começar</p>
+        <h2 class="section-title" id="checklist-titulo" style="font-size: 1.7rem;">
+          O que ter em mãos para o cadastro
+        </h2>
+        <ul class="pillars-list" style="margin-bottom: 0;">
+          <li>
+            <span class="pillars-list__check" aria-hidden="true">1</span>
+            <span><strong>CPF e documento</strong> do responsável legal e do(a) atleta.</span>
+          </li>
+          <li>
+            <span class="pillars-list__check" aria-hidden="true">2</span>
+            <span><strong>Foto de rosto recente</strong> do atleta (pode tirar pelo celular na hora).</span>
+          </li>
+          <li>
+            <span class="pillars-list__check" aria-hidden="true">3</span>
+            <span><strong>WhatsApp ativo</strong> para receber aprovação, avisos e convocações.</span>
+          </li>
+          <li>
+            <span class="pillars-list__check" aria-hidden="true">4</span>
+            <span><strong>Informações de saúde</strong> (alergias, medicações e autorização médica).</span>
+          </li>
+          <li>
+            <span class="pillars-list__check" aria-hidden="true">5</span>
+            <span><strong>Comprovante do CadÚnico</strong> atualizado, se for solicitar Bolsa Social.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="info-card" style="background: var(--navy-900); color: #fff;" data-reveal="right">
+        <p class="eyebrow eyebrow--gold">Inclusão Garantida em Estatuto</p>
+        <h3 style="color: #fff; font-family: var(--font-display); font-size: 1.45rem;">
+          Bolsa Social 100% Gratuita (CadÚnico)
+        </h3>
+        <p style="color: rgba(235, 243, 252, 0.9); margin-bottom: 1rem;">
+          Nenhuma criança fica de fora por falta de recursos. Pelo Art. 4º §1º do Estatuto Social,
+          famílias com renda per capita de até <strong>1/3 do salário mínimo</strong> comprovada pelo
+          Cadastro Único participam integralmente sem cobrança de mensalidades.
+        </p>
+        <p style="color: rgba(235, 243, 252, 0.85); margin-bottom: 1.5rem;">
+          Ficou com dúvida sobre o CadÚnico ou prefere fazer o cadastro com apoio presencial na sede?
+          Nossa equipe ajuda pelo WhatsApp ou na Av. Cota Emerick, nº 87, Centro.
+        </p>
+        <a
+          href={`https://wa.me/${contact.whatsapp}?text=${encodeURIComponent('Olá! Gostaria de saber mais sobre a inscrição e a Bolsa Social (CadÚnico) da Associação REAL.')}`}
+          class="btn btn--gold"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Tirar dúvidas sobre Bolsa Social no WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ INTERATIVO -->
+  <section class="section section--alt" aria-labelledby="faq-titulo">
+    <div class="container container--narrow">
+      <div class="section-head section-head--center" data-reveal>
+        <p class="eyebrow">Dúvidas Frequentes</p>
+        <h2 class="section-title" id="faq-titulo">Perguntas comuns de pais e responsáveis</h2>
+      </div>
+
+      <div class="faq-list" data-reveal>
+        {
+          faqItems.map((item, idx) => (
+            <div class={`faq-item${idx === 0 ? ' is-open' : ''}`} data-faq-item>
+              <button
+                type="button"
+                class="faq-trigger"
+                data-faq-trigger
+                aria-expanded={idx === 0 ? 'true' : 'false'}
+              >
+                <span>{item.question}</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-panel">
+                <div class="faq-panel__inner">
+                  <p class="faq-panel__content">{item.answer}</p>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,218 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
+
+const { sectionPhotos } = DEFAULT_SITE_CMS_CONTENT;
+
+const areasAtuacao = [
+  {
+    num: 'I',
+    title: 'Futebol para Crianças, Jovens e Adolescentes',
+    desc: 'Treinos contínuos masculinos e femininos com suporte educacional, psicológico, médico e ações de alimentação e cuidado.',
+  },
+  {
+    num: 'II',
+    title: 'Expansão para Novas Modalidades',
+    desc: 'Promoção gradual de outras modalidades esportivas conforme a demanda das famílias e estrutura conquistada para a cidade.',
+  },
+  {
+    num: 'III',
+    title: 'Competições Locais e Regionais',
+    desc: 'Organização de copas, festivais e torneios que movimentam Martins Soares e integram atletas de toda a região.',
+  },
+  {
+    num: 'IV',
+    title: 'Saúde e Bem-Estar para Idosos',
+    desc: 'Atividades físicas e esportivas adaptadas para a terceira idade, promovendo longevidade, convívio e saúde coletiva.',
+  },
+  {
+    num: 'V',
+    title: 'Cultura, Educação e Cidadania',
+    desc: 'Eventos e palestras sobre temas sociais e culturais que resgatam tradições locais e fortalecem valores familiares.',
+  },
+  {
+    num: 'VI',
+    title: 'Apoio a Times e Atletas da Cidade',
+    desc: 'Suporte institucional para que talentos e equipes de Martins Soares representem o município em competições.',
+  },
+];
+
+const paletaOficial = [
+  {
+    hex: '#28A745',
+    name: 'Verde REAL',
+    meaning: 'Esperança, ação e renovação dentro de campo.',
+  },
+  {
+    hex: '#003366',
+    name: 'Azul Escuro',
+    meaning: 'Confiança, seriedade e compromisso institucional.',
+  },
+  {
+    hex: '#D4A017',
+    name: 'Dourado',
+    meaning: 'Superação, virtude e busca constante pela excelência.',
+  },
+  {
+    hex: '#000000',
+    name: 'Preto',
+    meaning: 'Força, disciplina e determinação nos treinos.',
+  },
+  {
+    hex: '#FFFFFF',
+    name: 'Branco',
+    meaning: 'Paz, respeito e pureza do espírito esportivo.',
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://rumoaoesporte.com.br/' },
+    { '@type': 'ListItem', position: 2, name: 'Sobre', item: 'https://rumoaoesporte.com.br/sobre' },
+  ],
+};
+---
+
+<BaseLayout
+  title="Sobre a Associação REAL | História, Missão e Valores em Martins Soares-MG"
+  description="Conheça a história da Associação Rumo ao Esporte e ao Lazer (REAL), fundada em 2025 em Martins Soares-MG para transformar a vida de crianças, jovens e famílias pelo esporte."
+  canonicalPath="/sobre"
+  extraSchema={breadcrumbSchema}
+>
+  <section class="page-hero brand-ribbon">
+    <div class="page-hero__bg" aria-hidden="true">
+      <img src="/images/hero-equipe-campo.webp" alt="" />
+    </div>
+    <div class="container page-hero__inner">
+      <nav class="breadcrumb" aria-label="Caminho de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <span>Sobre a Associação</span>
+      </nav>
+      <p class="eyebrow eyebrow--gold">Nossa História &amp; Propósito</p>
+      <h1 class="page-hero__title">Esporte, Cultura, Lazer e Saúde em Martins Soares-MG</h1>
+      <p class="page-hero__lead">
+        Nascida do sonho coletivo de construir oportunidades reais para a juventude, a REAL une
+        disciplina esportiva, proteção social e gestão profissional sem fins lucrativos.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split-grid">
+      <div data-reveal="left">
+        <p class="eyebrow">Origem &amp; Missão</p>
+        <h2 class="section-title">Por que a Associação Rumo ao Esporte nasceu?</h2>
+        <p class="section-lead" style="margin-bottom: 1.25rem;">
+          Em Martins Soares-MG, o esporte sempre revelou talentos, mas carecia de projetos
+          contínuos que acompanhassem crianças e jovens ao longo dos anos, tanto no futebol
+          masculino quanto no feminino.
+        </p>
+        <p style="color: var(--ink-muted); margin-bottom: 1.25rem;">
+          Em <strong>10 de abril de 2025</strong>, sob liderança do presidente{' '}
+          <strong>Marcello Emerick Pechara</strong> e membros fundadores, foi formalizada a{' '}
+          <strong>Associação Rumo ao Esporte e ao Lazer (REAL)</strong> — pessoa jurídica de direito
+          privado sem fins lucrativos registrada em cartório e com sede na Av. Cota Emerick, nº 87,
+          Centro.
+        </p>
+        <p style="color: var(--ink-muted);">
+          Mais do que ensinar futebol, nosso estatuto prevê assistência social às famílias em
+          vulnerabilidade, fundo emergencial de apoio a atletas em formação (Cap. VII) e proteção
+          integral prevista no Estatuto da Criança e do Adolescente (ECA).
+        </p>
+      </div>
+
+      <div class="photo-collage" data-reveal="right">
+        <div class="photo-collage__main">
+          <img
+            src={sectionPhotos.aboutPrimary}
+            alt="Comissão técnica orientando atletas jovens da REAL"
+            class="img-portrait"
+            loading="lazy"
+            data-cms-img="sectionPhotos.aboutPrimary"
+          />
+        </div>
+        <div class="photo-collage__side">
+          <div class="photo-collage__secondary">
+            <img
+              src="/images/atleta-retrato-2.webp"
+              alt="Atleta uniformizado da Associação Rumo ao Esporte"
+              class="img-portrait"
+              loading="lazy"
+            />
+          </div>
+          <div class="photo-collage__badge">
+            <strong>“Acreditar no futuro é agir agora.”</strong>
+            <span>Projeto REAL — Melhorando a qualidade de vida das pessoas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 ÁREAS DO ESTATUTO -->
+  <section class="section section--alt">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <p class="eyebrow">Estatuto Social • Art. 1º</p>
+          <h2 class="section-title">Pilares de atuação da REAL</h2>
+          <p class="section-lead">
+            Nosso propósito abrange esporte de formação, lazer comunitário, meio ambiente e saúde
+            coletiva em Martins Soares e municípios vizinhos.
+          </p>
+        </div>
+      </div>
+
+      <div class="cards-grid-3">
+        {
+          areasAtuacao.map((area, idx) => (
+            <article class="info-card" data-reveal data-reveal-delay={String(idx * 60)}>
+              <span
+                style="display: inline-block; font-family: var(--font-display); font-size: 0.85rem; color: var(--green-600); margin-bottom: 0.45rem;"
+              >
+                Pilar {area.num}
+              </span>
+              <h3>{area.title}</h3>
+              <p>{area.desc}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNIFICADO DAS CORES OFICIAIS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <p class="eyebrow">Identidade Visual</p>
+        <h2 class="section-title">O significado das cores que vestimos</h2>
+        <p class="section-lead">
+          Cada cor do escudo e do uniforme da Associação Rumo ao Esporte e ao Lazer carrega um valor
+          construído junto com nossos alunos.
+        </p>
+      </div>
+
+      <div class="palette-grid" data-reveal>
+        {
+          paletaOficial.map((cor) => (
+            <article class="palette-swatch">
+              <div class="palette-swatch__color" style={`background-color: ${cor.hex};`} />
+              <div class="palette-swatch__body">
+                <strong>{cor.name}</strong>
+                <span>{cor.meaning}</span>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div style="text-align: center; margin-top: 2.5rem;">
+        <a href="/faca-parte" class="btn btn--primary btn--lg">Fazer parte desta história</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
