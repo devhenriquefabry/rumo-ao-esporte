@@ -87,6 +87,15 @@ const fs = require('fs');
   await t('...mas isso NÃO dá acesso às equipes', assertFails(getDoc(doc(outro, 'rae_evento_equipes/t1'))));
   await t('...nem para criar jogos', assertFails(setDoc(doc(outro, 'rae_evento_jogos/jx'), { status: 'agendado' })));
 
+  // ===== FASE 1: CMS do site institucional (site_cms) =====
+  await t('site: visitante lê o conteúdo público', assertSucceeds(getDoc(doc(anon, 'site_cms/public_content'))));
+  await t('site: visitante NÃO altera o site', assertFails(setDoc(doc(anon, 'site_cms/public_content'), { hero: {} })));
+  await t('site: responsável NÃO altera o site', assertFails(setDoc(doc(dono, 'site_cms/public_content'), { hero: {} })));
+  await t('site: operador inativo NÃO altera o site', assertFails(setDoc(doc(inativo, 'site_cms/public_content'), { hero: {} })));
+  await t('site: admin principal altera o site', assertSucceeds(setDoc(doc(admin, 'site_cms/public_content'), { hero: { title: 'x' } })));
+  await t('site: operador ativo altera o site', assertSucceeds(setDoc(doc(func, 'site_cms/public_content'), { hero: { title: 'y' } })));
+  await t('site: não vaza por subcoleção', assertFails(setDoc(doc(anon, 'site_cms/public_content/lixo/y'), { a: 1 })));
+
   // ===== FASE 1: resto do banco continua EXATAMENTE como hoje (aberto) =====
   for (const col of ['rumo_ao_esporte_2026_registrations', 'teachers', 'employees', 'financial_payments', 'turmas', 'system_settings',
                      'rae_store_orders', 'whatsapp_logs', 'rumo_ao_esporte_2026_chamadas', 'qualquer_colecao_nova']) {

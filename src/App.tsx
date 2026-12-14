@@ -111,7 +111,12 @@ function App() {
           <PWAInstallPrompt />
           <NewVersionPrompt />
           <Routes>
-            <Route path="/" element={<PublicForm />} />
+            {/* A raiz "/" é o site institucional (HTML estático do Astro em site/), servido
+                direto pelo Firebase Hosting. O formulário público de inscrição mora em
+                /inscricao. Se o app React chegar a abrir em "/" (ex.: dev local ou cache
+                antigo), cai no formulário, que era o comportamento anterior. */}
+            <Route path="/" element={<Navigate to="/inscricao" replace />} />
+            <Route path="/inscricao" element={<PublicForm />} />
             <Route path="/solicitar-sistema-escola" element={<SchoolSystemRequestForm />} />
             <Route path="/solicitacoes-sistema-escola" element={<SchoolSystemRequestsView />} />
             <Route path="/chamada/:modalidadeId/:turmaId" element={<ChamadaTurma />} />

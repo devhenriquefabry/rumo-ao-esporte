@@ -72,7 +72,7 @@ const buildInstructions = (): Instructions => {
                 title: 'Instale pelo Safari',
                 intro: 'No iPhone e no iPad, só o Safari cria o atalho do app na tela de início.',
                 steps: [
-                    { icon: <Compass size={22} />, text: 'Abra rumoaoesporte.com.br no Safari.' },
+                    { icon: <Compass size={22} />, text: 'Abra rumoaoesporte.com.br/aluno/login no Safari.' },
                     { icon: <Share size={22} />, text: 'Toque no botão Compartilhar (quadrado com a seta para cima).' },
                     { icon: <SquarePlus size={22} />, text: 'Escolha "Adicionar à Tela de Início" e confirme em "Adicionar".' }
                 ],

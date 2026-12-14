@@ -15,5 +15,9 @@ export default defineConfig({
   ],
   build: {
     inlineStylesheets: 'auto',
+    // Gera "sobre.html" (e não "sobre/index.html"): o Firebase Hosting serve
+    // /sobre com cleanUrls, sem redirecionar para barra final. O build unificado
+    // (scripts/build-hosting.mjs) junta estes arquivos com o app React em dist/.
+    format: 'file',
   },
 });

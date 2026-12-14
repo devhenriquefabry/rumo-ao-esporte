@@ -1,61 +1,82 @@
-# Guia de Publicação, Domínio (Registro.br) e SEO no Google
+# Guia de Publicação, Domínio e SEO no Google
 
-Este guia explica como publicar o **Site Institucional** (`https://rumoaoesporte.com.br`) mantendo o **Sistema / Portal do Aluno / Admin** funcionando sem interrupções em `https://app.rumoaoesporte.com.br`.
+O **Site Institucional** e o **Sistema** (Portal do Aluno/PWA, Admin, Professor, Eventos, Chamada e Inscrição) são publicados **juntos, no mesmo domínio `https://rumoaoesporte.com.br`**, num único site do Firebase Hosting (`rumo-ao-esporte`).
+
+> **Por que não `app.rumoaoesporte.com.br`?** Cerca de 60 pais têm o app (PWA) instalado apontando para `rumoaoesporte.com.br` (`start_url: /aluno/dashboard?source=pwa`). Mudar o sistema de domínio deslogaria todos e quebraria o app instalado. Por isso o plano antigo de subdomínio foi **descartado** e **não há nenhuma mudança de DNS** a fazer.
 
 ---
 
-## 1. Estrutura dos 2 Sites no Firebase Hosting
+## 1. Como o domínio fica dividido
 
-O projeto `rumo-ao-esporte` passa a ter dois sites dentro do mesmo projeto Firebase:
+| Endereço | Quem responde | Arquivo servido |
+| :--- | :--- | :--- |
+| `/`, `/faca-parte`, `/sobre`, `/modalidades`, `/galeria`, `/patrocinadores`, `/transparencia`, `/contato` | Site institucional (Astro) | `index.html`, `faca-parte.html`, ... (`cleanUrls`) |
+| `/inscricao` | Formulário público de inscrição (React) | `app.html` |
+| `/aluno`, `/aluno/**` | Portal do Aluno / PWA dos pais | `app.html` |
+| `/admin`, `/admin/**` (inclui `/admin/site`) | Painel administrativo | `app.html` |
+| `/professor`, `/professor/**` | Área do professor | `app.html` |
+| `/eventos`, `/eventos/**` | Eventos (campeonatos e corridas) | `app.html` |
+| `/chamada/**`, `/chamada-v2/**` | Chamada pública das turmas | `app.html` |
+| `/solicitar-sistema-escola`, `/solicitacoes-sistema-escola` | Formulários do sistema | `app.html` |
+| `/sw.js`, `/manifest.webmanifest`, `/pwa/*`, `/offline.html` | PWA (inalterados) | arquivos do app |
+| Qualquer outro endereço | Página 404 do site | `404.html` |
 
-1. **Sistema Web (já existente na raiz do repositório):**
-   - Domínio: `app.rumoaoesporte.com.br`
-   - Pasta publicada: `dist/` (Vite React SPA)
-2. **Site Institucional (pasta `site/`):**
-   - Domínio: `rumoaoesporte.com.br` e `www.rumoaoesporte.com.br`
-   - Pasta publicada: `site/dist/` (Astro SSG)
-   - Redirecionamentos automáticos (`301`) já configurados em `site/firebase.json`: se alguém acessar `rumoaoesporte.com.br/aluno/login`, `/admin`, `/professor`, `/eventos` ou `/chamada/...`, é enviado automaticamente para `app.rumoaoesporte.com.br/...` sem quebrar links antigos de pais e alunos!
+Tudo isso está em `firebase.json` (raiz). O antigo `site/firebase.json` (que redirecionava para `app.`) foi removido.
 
-### Criando o segundo site no Firebase (uma única vez)
+### PWA dos pais
+- `public/manifest.webmanifest` **não mudou** (`start_url` e `scope` iguais). O build falha se alguém mudar.
+- `public/sw.js` subiu para **`rae-pwa-v15`**: não guarda mais `/` como "casca" do app (agora `/` é o site). Quando o pai abrir o app depois do deploy, aparece o aviso **"Nova versão disponível"**; ao tocar em recarregar, o cache antigo é apagado e ele **continua logado**.
+- Sem internet: telas do sistema abrem pela casca do app; páginas do site já visitadas abrem do cache; as demais mostram "Sem conexão".
+
+---
+
+## 2. Build unificado
 
 ```bash
-# Na pasta site/
-npx firebase-tools hosting:sites:create rumo-ao-esporte-site --project rumo-ao-esporte
-```
-
-Depois, vincule no Console do Firebase (**Hosting → Adicionar domínio personalizado**):
-- No site **antigo** (`rumo-ao-esporte`): adicione `app.rumoaoesporte.com.br`.
-- No site **novo** (`rumo-ao-esporte-site`): mantenha `rumoaoesporte.com.br` e `www.rumoaoesporte.com.br`.
-
-*(Dica: você pode migrar `rumoaoesporte.com.br` no painel do Firebase Hosting clicando em "Desconectar" no site antigo somente **depois** que `app.rumoaoesporte.com.br` já estiver ativo com SSL emitido, para evitar qualquer queda para os pais.)*
-
----
-
-## 2. Configuração de DNS no Registro.br
-
-No painel do **Registro.br** (menu **DNS → Editar Zona** para `rumoaoesporte.com.br`):
-
-| Tipo | Nome | Valor | Finalidade |
-| :--- | :--- | :--- | :--- |
-| `A` | *(vazio / `@`)* | IPs exibidos pelo Firebase Hosting | Site Institucional em `rumoaoesporte.com.br` |
-| `TXT` | *(vazio / `@`)* | Token de verificação do Firebase + Google Search Console | Verificação de propriedade |
-| `CNAME` ou `A` | `www` | Apontado conforme instrução do Firebase Hosting | Redirecionar `www` para o site |
-| `A` ou `CNAME` | `app` | IPs ou `rumo-ao-esporte.web.app` conforme instruído pelo Firebase para `app.rumoaoesporte.com.br` | Sistema Web, Portal do Aluno, Inscrição e Admin |
-
-> ⚠️ Lembre-se de atualizar nos links internos do sistema antigo qualquer menção antiga a `rumo-ao-esporte.web.app` se desejar padronizar tudo em `https://app.rumoaoesporte.com.br` — o redirecionamento na raiz garante compatibilidade mesmo com links antigos.
-
----
-
-## 3. Como fazer deploy do Site Institucional
-
-```bash
-cd site
+# na raiz do repositório
 npm install
 npm run build
-npx firebase-tools deploy --only hosting:rumo-ao-esporte-site --project rumo-ao-esporte
 ```
 
-*(Caso use `.firebaserc` multi-target, configure `firebase target:apply hosting site rumo-ao-esporte-site`.)*
+`npm run build` executa `scripts/build-hosting.mjs`, que:
+1. Gera o app React (`npm run build:app`) em `dist/` e renomeia `dist/index.html` → `dist/app.html`.
+2. Instala (se preciso) e gera o site Astro (`site/dist/`).
+3. Copia o site para dentro de `dist/`, **falhando** se algum arquivo do site tentar sobrescrever arquivos do app/PWA (`sw.js`, `manifest.webmanifest`, `pwa/`, `assets/`, `app.html`).
+4. Confere que `index.html`, `app.html`, `404.html`, `sw.js`, `manifest.webmanifest`, `offline.html` e `robots.txt` existem e que o manifest do PWA não mudou.
+
+O `firebase.json` tem `predeploy: npm run build`, então **todo deploy de hosting roda o build unificado antes**. Isso evita publicar só o app (sem o site) ou só o site (sem o app).
+
+Para desenvolver separadamente:
+- Sistema: `npm run dev` (Vite, `http://localhost:5173`; `/` abre a inscrição).
+- Site: `cd site && npm run dev` (Astro, `http://127.0.0.1:4321`; links do portal como `/aluno/login` só funcionam no build unificado).
+
+---
+
+## 3. Publicação (somente com autorização)
+
+Ordem recomendada:
+
+```bash
+# 1) Regras do Firestore (protege site_cms: só admin/operadores alteram o site)
+npx firebase-tools deploy --only firestore:rules --project rumo-ao-esporte
+
+# 2) Prévia para aprovação (não afeta o domínio oficial)
+npx firebase-tools hosting:channel:deploy preview --expires 7d --project rumo-ao-esporte
+
+# 3) Produção (rumoaoesporte.com.br)
+npx firebase-tools deploy --only hosting --project rumo-ao-esporte
+```
+
+- O canal de prévia gera um endereço `https://rumo-ao-esporte--preview-XXXX.web.app`. Para testar **login** nele, adicione esse domínio em *Firebase Console → Authentication → Configurações → Domínios autorizados* (o domínio oficial não muda, então nada precisa ser alterado para produção).
+- **Voltar atrás:** *Firebase Console → Hosting → Histórico de versões → Reverter* na versão anterior. O SW v15 continua funcionando com a versão antiga.
+- Depois do site no ar: desativar o GitHub Pages e apagar a branch temporária `gh-pages`.
+
+### Teste pós-deploy (5 minutos)
+1. `https://rumoaoesporte.com.br/` mostra o site; `/sobre`, `/faca-parte` etc. abrem.
+2. `/faca-parte` → **Ir para o Formulário** abre `/inscricao`.
+3. `/aluno/login`, `/admin/login`, `/professor`, `/eventos` abrem o sistema.
+4. No celular com o app instalado: abrir o app → aviso de nova versão → recarregar → continua logado na carteirinha/pagamentos.
+5. Em `/admin/site`, salvar uma alteração e conferir no site (cache de até 2 min no navegador).
 
 ---
 

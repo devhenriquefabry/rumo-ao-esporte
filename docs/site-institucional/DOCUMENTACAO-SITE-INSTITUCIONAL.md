@@ -1,7 +1,7 @@
 # Documentação Técnica — Site Institucional e Painel CMS (Associação REAL)
 
-> **Status atual:** **Somente em prévia / desenvolvimento** (branch `preview-site-institucional`).
-> A branch `main`, o domínio oficial `https://rumoaoesporte.com.br` e o aplicativo PWA instalado nos celulares dos pais **não foram alterados**.
+> **Status atual:** **Integração no mesmo domínio pronta na branch `preview-site-institucional`** (14/12/2026), aguardando prévia no Firebase e autorização para produção.
+> A branch `main`, o domínio oficial `https://rumoaoesporte.com.br` e o aplicativo PWA instalado nos celulares dos pais **ainda não foram alterados** (nada foi publicado).
 
 ---
 
@@ -52,8 +52,7 @@ Todo o conteúdo institucional, jurídico e visual foi extraído de fontes ofici
 | :--- | :--- |
 | `site/package.json` e `site/astro.config.mjs` | Configuração do Astro SSG com domínio canônico `https://rumoaoesporte.com.br` e `@astrojs/sitemap`. |
 | `site/tsconfig.json` | Configuração TypeScript estrita do projeto Astro. |
-| `site/firebase.json` | Configuração de hospedagem estática, cache de assets e redirecionamentos de referência. |
-| `site/DEPLOY_DOMINIO.md` | Guia de publicação, Registro.br, Search Console e Google Perfil da Empresa. |
+| `site/DEPLOY_DOMINIO.md` | Guia de publicação no mesmo domínio, build unificado, teste pós-deploy, Search Console e Google Perfil da Empresa. |
 | `site/public/robots.txt` | Libera indexação e aponta para `sitemap-index.xml`. |
 | `site/public/images/*.webp` | 24 fotografias reais otimizadas em WebP. |
 | `site/public/brand/*`, `patrocinadores/*`, `docs/*` | Escudo transparente, logos dos 12 patrocinadores e Estatuto PDF. |
@@ -90,7 +89,7 @@ Todo o conteúdo institucional, jurídico e visual foi extraído de fontes ofici
 | `src/App.tsx` | Registro da rota `/admin/site` dentro de `AdminLayout`. |
 | `src/config/menu.ts` | Novo item **Site Institucional** no menu lateral do admin. |
 | `src/config/routes.ts` | Inclusão de `/admin/site` na lista de rotas/permissões do sistema. |
-| `firestore.rules` | Regra `match /site_cms/{docId}` permitindo leitura pública (`allow read: if true`) e escrita apenas para equipe autorizada (`allow write: if isStaff()`). |
+| `firestore.rules` e `firestore.fase1.rules` | Regra `match /site_cms/{docId}`: leitura pública e escrita só da equipe (`isStaff()`). Na **fase 1** (arquivo que de fato é publicado), `site_cms` também foi retirada da regra "aberta", então só o administrador principal e os operadores ativos de `rae_evento_staff` alteram o site. Coberto por testes em `tests/eventos/regras-firestore.test.cjs`. |
 | `.gitignore` e `eslint.config.js` | Ignoram `site/.astro/`, `site/dist/` e `site/` nas verificações da raiz. |
 
 ---
@@ -126,27 +125,33 @@ npm run dev
 
 ---
 
-## 5. Plano Seguro de Publicação — Preservando 100% o PWA dos 60 Pais
+## 5. Publicação Unificada no Mesmo Domínio — Preservando 100% o PWA dos 60 Pais
 
-Durante a revisão, identificou-se um ponto crítico no `public/manifest.webmanifest` e `public/sw.js` atuais:
-- Os 60 pais que instalaram o PWA abrem `https://rumoaoesporte.com.br/aluno/dashboard?source=pwa`.
-- O login salvo (`localStorage` / Firebase Auth) pertence à origem `https://rumoaoesporte.com.br`.
+Os 60 pais que instalaram o PWA abrem `https://rumoaoesporte.com.br/aluno/dashboard?source=pwa`, e o login salvo pertence a essa origem. Por isso o sistema **não** vai para `app.rumoaoesporte.com.br`: **site e sistema ficam no mesmo domínio**, num único site do Firebase Hosting, **sem mudança de DNS**.
 
-Por isso, **em vez de migrar o sistema para `app.rumoaoesporte.com.br`** (o que deslogaria os pais e abriria barra do navegador no PWA), o caminho recomendado para ir ao ar sem impacto é o **Build Unificado no Mesmo Domínio (`rumoaoesporte.com.br`)**:
+### 5.1. O que foi implementado (integração concluída)
 
-1. **Rotas do PWA e Sistema permanecem intocadas no mesmo domínio:**
-   - `/aluno/*`, `/admin/*`, `/professor/*`, `/eventos/*`, `/chamada/*`, `/manifest.webmanifest`, `/sw.js`.
-   - Os 60 pais continuam logados, com os atalhos de *Carteirinha* e *Pagamentos* intactos, sem precisar reinstalar o app e **sem mexer no DNS do Registro.br**.
-2. **Site Institucional assume a raiz e páginas de SEO:**
-   - `/`, `/faca-parte`, `/sobre`, `/modalidades`, `/galeria`, `/patrocinadores`, `/transparencia`, `/contato` entregues como HTML estático do Astro.
-   - O formulário de inscrição pública passa para `/inscricao` (referenciado por `/faca-parte`).
-3. **Ajustes pendentes para quando você aprovar a entrada em produção:**
-   - Alterar os links padrão de `https://app.rumoaoesporte.com.br/...` para rotas relativas (`/inscricao`, `/aluno/login`, `/eventos`, `/professor`, `/admin/login`) em `site/src/data/defaultSiteContent.ts` e `src/types/siteCms.ts`.
-   - Adicionar a rota `/inscricao` apontando para `<PublicForm />` em `src/App.tsx`.
-   - Ajustar `public/sw.js` para não pré-armazenar `/` como shell do app.
-   - Configurar script de build unificado (mesclando `dist/` do React + `site/dist/` do Astro sem colisão de `index.html`, usando `app.html` como fallback SPA no `firebase.json`).
-   - Testar primeiro em um canal de prévia do Firebase (`firebase hosting:channel:deploy preview`) antes do deploy oficial.
-   - Desativar o GitHub Pages / remover a branch temporária `gh-pages`.
+| Arquivo | O que mudou |
+| :--- | :--- |
+| `firebase.json` | `cleanUrls` + `trailingSlash: false`; rewrites para `/app.html` **apenas** nas rotas do sistema (`/inscricao`, `/aluno/**`, `/admin/**`, `/professor/**`, `/eventos/**`, `/chamada/**`, `/chamada-v2/**`, `/solicitar-sistema-escola`, `/solicitacoes-sistema-escola`); cache longo em `/_astro/**`; `predeploy: npm run build`. Endereços desconhecidos caem no `404.html` do site. |
+| `scripts/build-hosting.mjs` + `package.json` | `npm run build` agora é o **build unificado** (app em `dist/app.html` + site Astro na raiz de `dist/`), com checagem de colisão e de integridade do manifest do PWA. `npm run build:app` = build só do React; `npm run build:site` = só do Astro. |
+| `site/astro.config.mjs` | `build.format: 'file'` (gera `sobre.html` em vez de `sobre/index.html`). |
+| `src/App.tsx` | Nova rota `/inscricao` → `<PublicForm />`. A rota `/` do React redireciona para `/inscricao` (só acontece em dev ou se o app for aberto na raiz por cache antigo). |
+| `public/sw.js` | `rae-pwa-v15`: `/` saiu da casca do app; fallback offline separa rotas do sistema (casca do app) de páginas do site (`offline.html`); respostas redirecionadas pelo `cleanUrls` não entram no cache. Atualização continua pelo aviso "Nova versão disponível" (sem deslogar). |
+| `site/src/data/defaultSiteContent.ts` e `src/types/siteCms.ts` | Links do portal viraram caminhos relativos (`/inscricao`, `/aluno/login`, `/eventos`, `/professor`, `/admin/login`). |
+| `site/src/scripts/cmsHydrator.ts` e `src/utils/siteCmsService.ts` | Se um link antigo `https://app.rumoaoesporte.com.br/...` for salvo no CMS, ele é convertido automaticamente para caminho relativo. |
+| `src/components/PWAInstallPrompt.tsx` | Instrução do iPhone agora manda abrir `rumoaoesporte.com.br/aluno/login` (na raiz está o site, que não instala o app). |
+| `site/firebase.json` | **Removido** (redirecionava o sistema para `app.`). |
+
+### 5.2. Pendências para colocar no ar (exigem autorização)
+1. `firebase deploy --only firestore:rules` (proteção do `site_cms`).
+2. `firebase hosting:channel:deploy preview` para aprovação final.
+3. `firebase deploy --only hosting` em produção.
+4. Desativar o GitHub Pages e remover a branch `gh-pages`.
+
+Passo a passo, rollback e teste pós-deploy: `site/DEPLOY_DOMINIO.md`.
+
+> **Quem pode editar o site pelo `/admin/site`:** o administrador principal (`rumoaoesporte@admin.com`) e os operadores ativos cadastrados em `rae_evento_staff`. Funcionários que entram só pela lista `employees` (sem conta no Firebase Auth) conseguem abrir a tela, mas o salvamento será recusado pelas regras.
 
 ---
 
@@ -159,3 +164,8 @@ Por isso, **em vez de migrar o sistema para `app.rumoaoesporte.com.br`** (o que 
   - Todas as 8 páginas principais verificadas com 0 imagens quebradas e 0 overflow horizontal.
   - Testados: carrossel da capa, abas de categorias (*Futebol Feminino*), dropdown *Entrar*, menu mobile, acordeão de FAQ, filtros da galeria, Lightbox com teclado e download do Estatuto PDF.
   - Ajustes finos já aplicados: camada z-index do botão WhatsApp abaixo do menu mobile/Lightbox, espaçamento inferior do rodapé, barra de aviso compacta no celular, contraste dourado em cartões escuros e bordas arredondadas nas logos dos patrocinadores.
+- **Integração no mesmo domínio (14/12/2026):**
+  - `npm run build` unificado: 9 páginas do site + app em `app.html`, 0 colisões (12 logos de patrocinadores idênticos nas duas partes).
+  - Emulador do Firebase Hosting com o `firebase.json` real: `/`, `/sobre`, `/faca-parte` → site; `/inscricao`, `/aluno/*`, `/admin/*`, `/professor/*`, `/eventos/*`, `/chamada-v2/*` → app; `/nao-existe` → 404 do site; `/sobre/` → 301 para `/sobre`.
+  - Simulação do celular de um pai (Playwright): SW v14 instalado → deploy do v15 → aviso "Nova versão disponível" → recarregar → caches v14 apagados, casca do app pré-carregada sem `/`, pai continua na área do aluno; offline: app do aluno abre, site visitado abre do cache, página não visitada mostra "Sem conexão".
+  - Regras do Firestore (emulador): 75 verificações OK, incluindo 7 novas do `site_cms`.

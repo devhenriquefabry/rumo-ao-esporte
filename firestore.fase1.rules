@@ -15,6 +15,7 @@ rules_version = '2';
 // todas as proteções.
 //
 // O bloco de Eventos é o mesmo de `firestore.rules`; só muda a função isStaff() (veja abaixo).
+// O CMS do site institucional (site_cms) também já fica protegido nesta fase.
 // Quando o restante do sistema estiver pronto para fechar, a fase 2 é trocar
 // este arquivo por `firestore.rules` em firebase.json.
 
@@ -156,20 +157,32 @@ service cloud.firestore {
       allow delete: if isStaff();
     }
 
+    // ---------- Conteúdo do Site Institucional (CMS do /admin/site) ----------
+    //
+    // O site público (rumoaoesporte.com.br) lê este documento sem login, via REST.
+    // Só o administrador principal e os operadores cadastrados (os mesmos de
+    // Eventos, em rae_evento_staff) podem alterar o que aparece no site.
+
+    match /site_cms/{docId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
     // ---------- Todo o resto: MANTÉM o comportamento atual (aberto) ----------
     //
-    // Não é uma proteção — é a ausência de mudança. Qualquer coleção que NÃO seja
-    // de eventos segue como está hoje, até a fase 2.
+    // Não é uma proteção — é a ausência de mudança. Qualquer coleção que NÃO
+    // esteja protegida acima segue como está hoje, até a fase 2.
 
-    function colecaoDeEventos(col) {
+    function colecaoProtegida(col) {
       return col in [
         'rae_eventos', 'rae_evento_equipes', 'rae_evento_inscricoes',
-        'rae_evento_vagas', 'rae_evento_jogos', 'rae_evento_contas', 'rae_evento_staff'
+        'rae_evento_vagas', 'rae_evento_jogos', 'rae_evento_contas', 'rae_evento_staff',
+        'site_cms'
       ];
     }
 
     match /{colecao}/{documento=**} {
-      allow read, write: if !colecaoDeEventos(colecao);
+      allow read, write: if !colecaoProtegida(colecao);
     }
   }
 }

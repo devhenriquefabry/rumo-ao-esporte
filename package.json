@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "start": "npm run dev",
-    "build": "tsc -b && vite build",
+    "build": "node scripts/build-hosting.mjs",
+    "build:app": "tsc -b && vite build",
+    "build:site": "npm --prefix site run build",
     "lint": "eslint .",
     "preview": "vite preview",
     "eventos:local": "npx -y firebase-tools@15.35.0 emulators:exec --project rumo-ao-esporte --only firestore,auth \"node scripts/eventos-local/seed.mjs && vite --mode emulador\""

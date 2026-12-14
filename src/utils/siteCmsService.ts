@@ -8,6 +8,39 @@ const SITE_CMS_DOC_ID = 'public_content';
 const cloneDefaults = (): SiteCmsContent =>
   JSON.parse(JSON.stringify(DEFAULT_SITE_CMS_CONTENT)) as SiteCmsContent;
 
+// O sistema foi unificado no mesmo domínio do site (rumoaoesporte.com.br). Links
+// antigos para app.rumoaoesporte.com.br viram caminhos relativos ao carregar.
+const LEGACY_APP_ORIGIN = /^https?:\/\/app\.rumoaoesporte\.com\.br(?=\/|$)/i;
+
+function normalizeLegacyHref(url: string | undefined): string {
+  if (!url) return url ?? '';
+  const trimmed = url.trim();
+  if (!LEGACY_APP_ORIGIN.test(trimmed)) return url;
+  return trimmed.replace(LEGACY_APP_ORIGIN, '') || '/';
+}
+
+function normalizeLinks(content: SiteCmsContent): SiteCmsContent {
+  const portalLinks = { ...content.portalLinks };
+  (['registrationUrl', 'studentLoginUrl', 'eventsUrl', 'teacherUrl', 'adminLoginUrl'] as const).forEach(
+    (key) => {
+      portalLinks[key] = normalizeLegacyHref(portalLinks[key]);
+    },
+  );
+  if (LEGACY_APP_ORIGIN.test(portalLinks.appBaseUrl || '')) {
+    portalLinks.appBaseUrl = 'https://rumoaoesporte.com.br';
+  }
+  return {
+    ...content,
+    announcement: { ...content.announcement, linkHref: normalizeLegacyHref(content.announcement.linkHref) },
+    hero: {
+      ...content.hero,
+      primaryCtaHref: normalizeLegacyHref(content.hero.primaryCtaHref),
+      secondaryCtaHref: normalizeLegacyHref(content.hero.secondaryCtaHref),
+    },
+    portalLinks,
+  };
+}
+
 export async function fetchSiteCmsContent(): Promise<SiteCmsContent> {
   const defaults = cloneDefaults();
   try {
@@ -15,7 +48,7 @@ export async function fetchSiteCmsContent(): Promise<SiteCmsContent> {
     if (!snap.exists()) return defaults;
     const raw = snap.data() as Partial<SiteCmsContent>;
 
-    return {
+    return normalizeLinks({
       announcement: { ...defaults.announcement, ...(raw.announcement || {}) },
       hero: {
         ...defaults.hero,
@@ -33,7 +66,7 @@ export async function fetchSiteCmsContent(): Promise<SiteCmsContent> {
       contact: { ...defaults.contact, ...(raw.contact || {}) },
       portalLinks: { ...defaults.portalLinks, ...(raw.portalLinks || {}) },
       updatedAt: raw.updatedAt,
-    };
+    });
   } catch (err) {
     console.error('[SiteCMS] Erro ao buscar conteúdo do site:', err);
     return defaults;
@@ -42,7 +75,7 @@ export async function fetchSiteCmsContent(): Promise<SiteCmsContent> {
 
 export async function saveSiteCmsContent(content: SiteCmsContent): Promise<void> {
   const payload: SiteCmsContent = {
-    ...content,
+    ...normalizeLinks(content),
     updatedAt: Date.now(),
   };
   await setDoc(doc(db, SITE_CMS_COLLECTION, SITE_CMS_DOC_ID), payload);

@@ -109,7 +109,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
     primaryCtaLabel: 'Faça Parte',
     primaryCtaHref: '/faca-parte',
     secondaryCtaLabel: 'Entrar no Portal',
-    secondaryCtaHref: 'https://app.rumoaoesporte.com.br/aluno/login',
+    secondaryCtaHref: '/aluno/login',
     slides: [
       {
         id: 'slide-1',
@@ -383,11 +383,11 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
     officeHours: 'Segunda a Sexta, 08h às 18h',
   },
   portalLinks: {
-    appBaseUrl: 'https://app.rumoaoesporte.com.br',
-    registrationUrl: 'https://app.rumoaoesporte.com.br/',
-    studentLoginUrl: 'https://app.rumoaoesporte.com.br/aluno/login',
-    eventsUrl: 'https://app.rumoaoesporte.com.br/eventos',
-    teacherUrl: 'https://app.rumoaoesporte.com.br/professor',
-    adminLoginUrl: 'https://app.rumoaoesporte.com.br/admin/login',
+    appBaseUrl: 'https://rumoaoesporte.com.br',
+    registrationUrl: '/inscricao',
+    studentLoginUrl: '/aluno/login',
+    eventsUrl: '/eventos',
+    teacherUrl: '/professor',
+    adminLoginUrl: '/admin/login',
   },
 };

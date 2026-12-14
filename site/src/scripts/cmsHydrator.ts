@@ -56,6 +56,17 @@ function isSafeUrl(url: string | undefined): url is string {
   );
 }
 
+// O sistema chegou a ser planejado em app.rumoaoesporte.com.br, mas foi unificado
+// no mesmo domínio do site (para não quebrar o app instalado dos pais). Se algum
+// link antigo com "app." for salvo no CMS, ele vira caminho relativo aqui.
+const LEGACY_APP_ORIGIN = /^https?:\/\/app\.rumoaoesporte\.com\.br(?=\/|$)/i;
+
+function normalizeHref(url: string): string {
+  const trimmed = url.trim();
+  if (!LEGACY_APP_ORIGIN.test(trimmed)) return trimmed;
+  return trimmed.replace(LEGACY_APP_ORIGIN, '') || '/';
+}
+
 function getNestedValue(obj: unknown, path: string): unknown {
   return path.split('.').reduce<unknown>((acc, key) => {
     if (acc && typeof acc === 'object' && key in (acc as Record<string, unknown>)) {
@@ -255,7 +266,7 @@ function applyCmsContent(data: Partial<SiteCmsContent>) {
       const linkEl = bar.querySelector<HTMLAnchorElement>('[data-cms-announcement-link]');
       if (linkEl) {
         if (data.announcement.linkLabel) linkEl.textContent = data.announcement.linkLabel;
-        if (isSafeUrl(data.announcement.linkHref)) linkEl.href = data.announcement.linkHref;
+        if (isSafeUrl(data.announcement.linkHref)) linkEl.href = normalizeHref(data.announcement.linkHref);
       }
     }
   }
@@ -286,7 +297,7 @@ function applyCmsContent(data: Partial<SiteCmsContent>) {
     if (!path) return;
     const val = getNestedValue(data, path);
     if (typeof val === 'string' && isSafeUrl(val)) {
-      a.href = val;
+      a.href = normalizeHref(val);
     }
   });
 
