@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
-import { applySettlementsOverlay } from '../utils/manualSettlement';
-import { getSettlementsByStudent, getSettlementsForPayments } from '../utils/manualSettlementStore';
-import { collection, query, getDocs } from 'firebase/firestore';
+import { useEffect, useRef, useState } from 'react';
+import { collection, query, getDocs, onSnapshot, where } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 import { fetchResponsavelRegistrations, getSessionStudentEmail } from '../utils/responsavelIdentity';
 import { Activity, Calendar, User, CreditCard, FileSignature, ChevronRight, Eye } from 'lucide-react';
@@ -25,6 +23,8 @@ export default function StudentHome() {
     const [loading, setLoading] = useState(true);
     const [pendingPayments, setPendingPayments] = useState<any[]>([]);
     const [autorizacoesPendentes, setAutorizacoesPendentes] = useState(0);
+    // Listeners ao vivo (cadastro + cobranças): baixa feita pelo Worker/Deep Sync aparece sem recarregar.
+    const liveUnsubsRef = useRef<Array<() => void>>([]);
 
     useEffect(() => {
         // Use onAuthStateChanged to ensure we wait for Firebase to initialize
@@ -147,70 +147,59 @@ export default function StudentHome() {
                             });
                         }
 
-                        // 3. Fetch payments for ALL unique responsible CPFs found + manual settlements of these registrations
-                        try {
-                            const cpfArray = Array.from(uniqueCpfs);
-                            console.log("[DEBUG] StudentHome: Fetching payments for CPFs:", cpfArray);
+                        // 3. Cobranças e status AO VIVO a partir do Firestore.
+                        // Antes: busca direta no provedor (só a 1ª página de 50, só o 1º cliente) filtrada por
+                        // 'ARENA2026', prefixo que as faturas da Cora não têm. Agora lê o cache, mantido em dia
+                        // pelo cron da Cora no Worker e pelo Deep Sync acima, sem gastar chamadas ao provedor.
+                        liveUnsubsRef.current.forEach(unsub => unsub());
+                        liveUnsubsRef.current = [];
 
-                            const paymentPromises = cpfArray.map(async (cpfStr) => {
-                                try {
-                                    const cleanCpf = cpfStr.replace(/\D/g, '');
-                                    const custRes = await fetch(`${workerUrl}/customers-by-cpf/${cleanCpf}`);
-                                    const custData = await custRes.json();
-
-                                    if (custData.success && custData.customer) {
-                                        const payRes = await fetch(`${workerUrl}/payments?customer=${custData.customer.id}&limit=50`);
-                                        const payData = await payRes.json();
-                                        return payData.data || [];
-                                    }
-                                } catch (err) {
-                                    console.error(`Error fetching for CPF ${cpfStr}:`, err);
-                                }
-                                return [];
-                            });
-
-                            const ownSettlementsPromises = registrationDocs.map(docSnap =>
-                                getSettlementsByStudent(docSnap.id).catch(() => [])
+                        const registrationIds = registrationDocs.map(d => d.id);
+                        const paymentsByRegistration = new Map<string, any[]>();
+                        const HIDDEN_STATUSES = ['DELETED', 'REFUNDED', 'REMOVED_BY_RECEIVER'];
+                        const isSystemPayment = (p: any) => {
+                            if (HIDDEN_STATUSES.includes(p.status)) return false;
+                            // Baixa manual e registro direto (pago por fora do banco) podem não ter referência.
+                            if (p.manualSettlement) return true;
+                            const ref: string = p.externalReference || '';
+                            if (!ref) return false;
+                            return ref.startsWith('ARENA2026') ||
+                                ref.includes('MANUAL_') ||
+                                registrationIds.some(id => ref.startsWith(id));
+                        };
+                        const publishPayments = () => {
+                            const merged = new Map<string, any>();
+                            paymentsByRegistration.forEach(list => list.forEach(p => merged.set(p.id, p)));
+                            setPendingPayments(
+                                Array.from(merged.values())
+                                    .filter(isSystemPayment)
+                                    .sort((a: any, b: any) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
                             );
+                        };
 
-                            const [results, ownSettlementsArrays] = await Promise.all([
-                                Promise.all(paymentPromises),
-                                Promise.all(ownSettlementsPromises),
-                            ]);
+                        registrationDocs.forEach(docSnap => {
+                            liveUnsubsRef.current.push(onSnapshot(
+                                query(collection(db, 'financial_payments'), where('studentId', '==', docSnap.id)),
+                                snapshot => {
+                                    paymentsByRegistration.set(docSnap.id, snapshot.docs.map(d => ({ ...d.data(), id: d.id })));
+                                    publishPayments();
+                                },
+                                error => console.error(`[Financeiro ao vivo] ${docSnap.id}:`, error)
+                            ));
 
-                            // Flatten and Deduplicate payments by ID
-                            const allRawPayments = results.flat();
-                            const uniquePaymentsMap = new Map();
-                            allRawPayments.forEach(p => {
-                                if (p.id) uniquePaymentsMap.set(p.id, p);
-                            });
-
-                            // Baixas manuais (recebido por fora) e registros históricos sem cobrança no banco.
-                            const providerSettlements = await getSettlementsForPayments(Array.from(uniquePaymentsMap.keys())).catch(() => []);
-                            const settlementById = new Map<string, any>();
-                            [...ownSettlementsArrays.flat(), ...providerSettlements].forEach(s => {
-                                if (s?.paymentId) settlementById.set(s.paymentId, s);
-                            });
-
-                            const mergedPayments = applySettlementsOverlay(
-                                Array.from(uniquePaymentsMap.values()),
-                                Array.from(settlementById.values())
-                            ).filter((p: any) => !['DELETED', 'REFUNDED', 'REMOVED_BY_RECEIVER'].includes(p.status));
-
-                            // Buscar cobranças deste sistema (ARENA2026). Agora trazemos tanto pendentes quanto pagas para checar o "Em Dia"
-                            const allAsaasPayments = mergedPayments
-                                .filter((p: any) =>
-                                    p.manualSettlement ||
-                                    (p.externalReference &&
-                                        (p.externalReference.startsWith('ARENA2026') || p.externalReference.includes('MANUAL_')))
-                                )
-                                .sort((a: any, b: any) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
-
-                            setPendingPayments(allAsaasPayments);
-
-                        } catch (e) {
-                            console.error('Error fetching payments:', e);
-                        }
+                            liveUnsubsRef.current.push(onSnapshot(
+                                docSnap.ref,
+                                snapshot => {
+                                    if (!snapshot.exists()) return;
+                                    const liveStatus = snapshot.data().status;
+                                    // O status exibido do aluno vem do primeiro cadastro em que ele aparece.
+                                    setAllStudents(prev => prev.map(student =>
+                                        student.registrationIds?.[0] === docSnap.id ? { ...student, status: liveStatus } : student
+                                    ));
+                                },
+                                error => console.error(`[Cadastro ao vivo] ${docSnap.id}:`, error)
+                            ));
+                        });
 
                         // 2. Fetch Turmas (all active for lookup)
                         const tQ = query(collection(db, 'turmas'));
@@ -232,7 +221,11 @@ export default function StudentHome() {
             }
         });
 
-        return () => unsubscribe();
+        return () => {
+            unsubscribe();
+            liveUnsubsRef.current.forEach(unsub => unsub());
+            liveUnsubsRef.current = [];
+        };
     }, []);
 
     if (loading) return <div style={{ padding: '40px', textAlign: 'center' }}>Carregando informações...</div>;
