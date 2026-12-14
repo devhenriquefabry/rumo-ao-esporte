@@ -1,0 +1,15 @@
+---
+import { CORES_MUNICIPIO } from '../data/identidade';
+---
+
+<div class="flag" role="list" aria-label="Cores da bandeira de Martins Soares">
+  {
+    CORES_MUNICIPIO.map((cor) => (
+      <div class={`flag__band flag__band--${cor.key}`} role="listitem">
+        <strong>{cor.nome}</strong>
+        <span>{cor.significado}</span>
+      </div>
+    ))
+  }
+</div>
+<p class="flag-note">O dourado vem do sol da nossa logo e representa superação.</p>

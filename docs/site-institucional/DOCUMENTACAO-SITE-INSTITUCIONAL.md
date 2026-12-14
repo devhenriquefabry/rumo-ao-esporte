@@ -169,3 +169,13 @@ Passo a passo, rollback e teste pós-deploy: `site/DEPLOY_DOMINIO.md`.
   - Emulador do Firebase Hosting com o `firebase.json` real: `/`, `/sobre`, `/faca-parte` → site; `/inscricao`, `/aluno/*`, `/admin/*`, `/professor/*`, `/eventos/*`, `/chamada-v2/*` → app; `/nao-existe` → 404 do site; `/sobre/` → 301 para `/sobre`.
   - Simulação do celular de um pai (Playwright): SW v14 instalado → deploy do v15 → aviso "Nova versão disponível" → recarregar → caches v14 apagados, casca do app pré-carregada sem `/`, pai continua na área do aluno; offline: app do aluno abre, site visitado abre do cache, página não visitada mostra "Sem conexão".
   - Regras do Firestore (emulador): 75 verificações OK, incluindo 7 novas do `site_cms`.
+
+## Identidade visual (redesign de dezembro de 2026)
+
+- **Logo principal:** a logo REAL (sol, folhas, pessoas e ondas) substitui o escudo no cabeçalho e no rodapé. Arquivos em `site/public/brand/`: `real-logo.webp` (fundo escuro), `real-logo-escuro.webp` (fundo claro, texto em azul) e `real-logo-header.webp` (sem o lema, para o cabeçalho). O escudo (`escudo-real.webp`) fica restrito ao futebol.
+- **Cores** (`site/src/styles/tokens.css`): azul REAL `#133D8F`, azul serra `#0B2559`, verde `#1E8B3E`, sol `#F2B81B`, névoa `#EEF3F8` e café `#6B3F1D`. Verde, branco e azul vêm da bandeira de Martins Soares; o dourado vem do sol da logo.
+- **Tipografia:** Barlow Condensed nos títulos e Barlow no texto, sempre em caixa normal (sem rótulos em caixa alta).
+- **Ondas:** `site/src/components/Waves.astro` repete as três ondas da logo (as serras da cidade) como transição entre seções. A camada da frente recebe a cor da seção seguinte.
+- **História da marca:** textos de `site/src/data/identidade.ts`, usados por `Anatomy.astro` (logo e escudo anotados, com linhas que se desenham ao rolar), `FlagColors.astro` e `Umbrella.astro` (modalidades atuais e futuras).
+- **Depoimentos:** os depoimentos de exemplo ficam ocultos (`visible: false`). A seção só aparece na home quando existir pelo menos um depoimento real publicado em `/admin/site`.
+- **Animações:** entrada da capa, desenho das linhas da logo e revelação suave das seções. Todas são desligadas com `prefers-reduced-motion`.

@@ -10,6 +10,18 @@ function setupHeaderAndMenus() {
     window.addEventListener('scroll', syncScroll, { passive: true });
   }
 
+  // Na home, o botão do WhatsApp só aparece depois da capa, para não cobrir as fotos.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const root = document.documentElement;
+    root.classList.add('has-hero');
+    const syncFab = () => {
+      root.classList.toggle('fab-visible', window.scrollY > hero.offsetHeight * 0.6);
+    };
+    syncFab();
+    window.addEventListener('scroll', syncFab, { passive: true });
+  }
+
   // Portal "Entrar" dropdown
   const portalMenu = document.querySelector<HTMLElement>('[data-portal-menu]');
   const portalTrigger = document.querySelector<HTMLButtonElement>('[data-portal-trigger]');
@@ -62,7 +74,8 @@ function setupHeaderAndMenus() {
 }
 
 function setupScrollReveals() {
-  const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+  // [data-anatomy]: logo/escudo com anotações — as linhas se desenham ao aparecer
+  const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal], [data-anatomy]'));
   if (nodes.length === 0) return;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -83,7 +96,7 @@ function setupScrollReveals() {
         }
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    { threshold: 0.2, rootMargin: '0px 0px -60px 0px' }
   );
 
   nodes.forEach((node) => observer.observe(node));

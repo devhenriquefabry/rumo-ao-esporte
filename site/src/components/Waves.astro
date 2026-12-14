@@ -1,0 +1,45 @@
+---
+/**
+ * As três ondas da logo REAL (que representam as montanhas de Martins Soares)
+ * usadas como transição entre seções. A camada da frente tem a cor da seção
+ * seguinte, então a onda "vira" o começo do próximo bloco.
+ *
+ * position="bottom": fica na base da seção (padrão)
+ * position="top": espelhada, no topo da seção
+ */
+export interface Props {
+  front: string; // cor da seção vizinha (ex.: 'var(--branco)')
+  mid?: string;
+  back?: string;
+  position?: 'top' | 'bottom';
+  class?: string;
+}
+
+const {
+  front,
+  mid = 'var(--azul-real)',
+  back = 'var(--azul-onda)',
+  position = 'bottom',
+  class: extraClass = '',
+} = Astro.props;
+---
+
+<div class={`waves waves--${position} ${extraClass}`} aria-hidden="true">
+  <svg viewBox="0 0 1440 140" preserveAspectRatio="none" focusable="false">
+    <path
+      class="waves__layer waves__layer--back"
+      fill={back}
+      d="M-120,74 C200,18 520,4 790,38 C1050,70 1260,28 1560,-6 L1560,160 L-120,160 Z"
+    ></path>
+    <path
+      class="waves__layer waves__layer--mid"
+      fill={mid}
+      d="M-120,100 C230,58 560,44 840,72 C1090,96 1290,62 1560,30 L1560,160 L-120,160 Z"
+    ></path>
+    <path
+      class="waves__layer waves__layer--front"
+      fill={front}
+      d="M-120,124 C290,98 610,88 900,102 C1140,113 1320,94 1560,70 L1560,160 L-120,160 Z"
+    ></path>
+  </svg>
+</div>

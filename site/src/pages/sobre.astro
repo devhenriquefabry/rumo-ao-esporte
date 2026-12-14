@@ -1,67 +1,44 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Waves from '../components/Waves.astro';
+import Anatomy from '../components/Anatomy.astro';
+import FlagColors from '../components/FlagColors.astro';
+import Umbrella from '../components/Umbrella.astro';
 import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
+import { LOGO_ANATOMY, ESCUDO_ANATOMY } from '../data/identidade';
 
 const { sectionPhotos } = DEFAULT_SITE_CMS_CONTENT;
 
 const areasAtuacao = [
   {
     num: 'I',
-    title: 'Futebol para Crianças, Jovens e Adolescentes',
+    title: 'Futebol para crianças, jovens e adolescentes',
     desc: 'Treinos contínuos masculinos e femininos com suporte educacional, psicológico, médico e ações de alimentação e cuidado.',
   },
   {
     num: 'II',
-    title: 'Expansão para Novas Modalidades',
+    title: 'Novas modalidades',
     desc: 'Promoção gradual de outras modalidades esportivas conforme a demanda das famílias e estrutura conquistada para a cidade.',
   },
   {
     num: 'III',
-    title: 'Competições Locais e Regionais',
+    title: 'Competições locais e regionais',
     desc: 'Organização de copas, festivais e torneios que movimentam Martins Soares e integram atletas de toda a região.',
   },
   {
     num: 'IV',
-    title: 'Saúde e Bem-Estar para Idosos',
+    title: 'Saúde e bem-estar para idosos',
     desc: 'Atividades físicas e esportivas adaptadas para a terceira idade, promovendo longevidade, convívio e saúde coletiva.',
   },
   {
     num: 'V',
-    title: 'Cultura, Educação e Cidadania',
+    title: 'Cultura, educação e cidadania',
     desc: 'Eventos e palestras sobre temas sociais e culturais que resgatam tradições locais e fortalecem valores familiares.',
   },
   {
     num: 'VI',
-    title: 'Apoio a Times e Atletas da Cidade',
+    title: 'Apoio a times e atletas da cidade',
     desc: 'Suporte institucional para que talentos e equipes de Martins Soares representem o município em competições.',
-  },
-];
-
-const paletaOficial = [
-  {
-    hex: '#28A745',
-    name: 'Verde REAL',
-    meaning: 'Esperança, ação e renovação dentro de campo.',
-  },
-  {
-    hex: '#003366',
-    name: 'Azul Escuro',
-    meaning: 'Confiança, seriedade e compromisso institucional.',
-  },
-  {
-    hex: '#D4A017',
-    name: 'Dourado',
-    meaning: 'Superação, virtude e busca constante pela excelência.',
-  },
-  {
-    hex: '#000000',
-    name: 'Preto',
-    meaning: 'Força, disciplina e determinação nos treinos.',
-  },
-  {
-    hex: '#FFFFFF',
-    name: 'Branco',
-    meaning: 'Paz, respeito e pureza do espírito esportivo.',
   },
 ];
 
@@ -76,12 +53,12 @@ const breadcrumbSchema = {
 ---
 
 <BaseLayout
-  title="Sobre a Associação REAL | História, Missão e Valores em Martins Soares-MG"
-  description="Conheça a história da Associação Rumo ao Esporte e ao Lazer (REAL), fundada em 2025 em Martins Soares-MG para transformar a vida de crianças, jovens e famílias pelo esporte."
+  title="Sobre a Associação REAL | História, identidade e estatuto em Martins Soares-MG"
+  description="Conheça a história da Associação Rumo ao Esporte e ao Lazer (REAL), fundada em 2025 em Martins Soares-MG: a origem do nome, o significado da logo, as cores do município e os pilares do estatuto."
   canonicalPath="/sobre"
   extraSchema={breadcrumbSchema}
 >
-  <section class="page-hero brand-ribbon">
+  <section class="page-hero">
     <div class="page-hero__bg" aria-hidden="true">
       <img src="/images/hero-equipe-campo.webp" alt="" />
     </div>
@@ -89,42 +66,39 @@ const breadcrumbSchema = {
       <nav class="breadcrumb" aria-label="Caminho de navegação">
         <a href="/">Início</a>
         <span aria-hidden="true">/</span>
-        <span>Sobre a Associação</span>
+        <span>Sobre a associação</span>
       </nav>
-      <p class="eyebrow eyebrow--gold">Nossa História &amp; Propósito</p>
-      <h1 class="page-hero__title">Esporte, Cultura, Lazer e Saúde em Martins Soares-MG</h1>
+      <h1 class="page-hero__title">Uma associação feita por gente de Martins Soares</h1>
       <p class="page-hero__lead">
-        Nascida do sonho coletivo de construir oportunidades reais para a juventude, a REAL une
-        disciplina esportiva, proteção social e gestão profissional sem fins lucrativos.
+        A REAL junta esporte, lazer, cultura e saúde em um projeto sem fins lucrativos, com
+        estatuto registrado e prestação de contas aberta.
       </p>
     </div>
+    <Waves front="var(--branco)" mid="var(--azul-real-claro)" back="var(--azul-onda)" />
   </section>
 
   <section class="section">
     <div class="container split-grid">
-      <div data-reveal="left">
-        <p class="eyebrow">Origem &amp; Missão</p>
-        <h2 class="section-title">Por que a Associação Rumo ao Esporte nasceu?</h2>
+      <div data-reveal>
+        <h2 class="section-title">Por que a associação nasceu</h2>
         <p class="section-lead" style="margin-bottom: 1.25rem;">
-          Em Martins Soares-MG, o esporte sempre revelou talentos, mas carecia de projetos
-          contínuos que acompanhassem crianças e jovens ao longo dos anos, tanto no futebol
-          masculino quanto no feminino.
+          O esporte sempre revelou talentos em Martins Soares, mas faltava um projeto contínuo que
+          acompanhasse meninos e meninas ao longo dos anos.
         </p>
-        <p style="color: var(--ink-muted); margin-bottom: 1.25rem;">
-          Em <strong>10 de abril de 2025</strong>, sob liderança do presidente{' '}
-          <strong>Marcello Emerick Pechara</strong> e membros fundadores, foi formalizada a{' '}
-          <strong>Associação Rumo ao Esporte e ao Lazer (REAL)</strong> — pessoa jurídica de direito
-          privado sem fins lucrativos registrada em cartório e com sede na Av. Cota Emerick, nº 87,
-          Centro.
+        <p class="prose-muted" style="margin-bottom: 1.25rem;">
+          Em <strong>10 de abril de 2025</strong>, o presidente <strong>Marcello Emerick
+          Pechara</strong> e os membros fundadores formalizaram a <strong>Associação Rumo ao
+          Esporte e ao Lazer (REAL)</strong>, pessoa jurídica de direito privado sem fins
+          lucrativos, com sede na Av. Cota Emerick, nº 87, Centro.
         </p>
-        <p style="color: var(--ink-muted);">
-          Mais do que ensinar futebol, nosso estatuto prevê assistência social às famílias em
-          vulnerabilidade, fundo emergencial de apoio a atletas em formação (Cap. VII) e proteção
-          integral prevista no Estatuto da Criança e do Adolescente (ECA).
+        <p class="prose-muted">
+          Mais do que ensinar futebol, o estatuto prevê assistência social às famílias em
+          vulnerabilidade, um fundo emergencial de apoio a atletas em formação (Cap. VII) e a
+          proteção integral garantida pelo Estatuto da Criança e do Adolescente.
         </p>
       </div>
 
-      <div class="photo-collage" data-reveal="right">
+      <div class="photo-collage" data-reveal>
         <div class="photo-collage__main">
           <img
             src={sectionPhotos.aboutPrimary}
@@ -144,73 +118,118 @@ const breadcrumbSchema = {
             />
           </div>
           <div class="photo-collage__badge">
-            <strong>“Acreditar no futuro é agir agora.”</strong>
-            <span>Projeto REAL — Melhorando a qualidade de vida das pessoas</span>
+            <strong>Melhorando a qualidade de vida das pessoas</strong>
+            <span>É o lema que acompanha a nossa logo desde o primeiro dia.</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 7 ÁREAS DO ESTATUTO -->
-  <section class="section section--alt">
+  <!-- IDENTIDADE -->
+  <section class="section section--alt" id="identidade" aria-labelledby="identidade-titulo">
     <div class="container">
-      <div class="section-head" data-reveal>
-        <div class="section-head__text">
-          <p class="eyebrow">Estatuto Social • Art. 1º</p>
-          <h2 class="section-title">Pilares de atuação da REAL</h2>
+      <div class="identity-head" data-reveal>
+        <h2 class="section-title" id="identidade-titulo">Nossa identidade nasce da nossa terra</h2>
+        <div>
+          <p class="identity-lead">Esporte, natureza e as raízes de Martins Soares em uma só história.</p>
           <p class="section-lead">
-            Nosso propósito abrange esporte de formação, lazer comunitário, meio ambiente e saúde
-            coletiva em Martins Soares e municípios vizinhos.
+            O nome surge da sigla REAL, de um time que já existia na cidade e tinha tradição. A logo
+            representa a associação inteira, em todas as modalidades.
           </p>
         </div>
       </div>
 
-      <div class="cards-grid-3">
-        {
-          areasAtuacao.map((area, idx) => (
-            <article class="info-card" data-reveal data-reveal-delay={String(idx * 60)}>
-              <span
-                style="display: inline-block; font-family: var(--font-display); font-size: 0.85rem; color: var(--green-600); margin-bottom: 0.45rem;"
-              >
-                Pilar {area.num}
-              </span>
-              <h3>{area.title}</h3>
-              <p>{area.desc}</p>
-            </article>
-          ))
-        }
+      <Anatomy
+        src="/brand/real-logo-escuro.webp"
+        alt="Logo da Associação REAL: um sol dourado, folhas verdes, três pessoas correndo e ondas azuis"
+        imgWidth={0.5}
+        imgRatio={724 / 900}
+        boxHeight={90}
+        items={LOGO_ANATOMY}
+      />
+
+      <div class="identity-sub">
+        <div class="identity-sub__head" data-reveal>
+          <h3>As cores de Martins Soares</h3>
+          <p>A identidade da REAL também nasce das cores da bandeira do nosso município.</p>
+        </div>
+        <div data-reveal>
+          <FlagColors />
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- SIGNIFICADO DAS CORES OFICIAIS -->
-  <section class="section">
+  <!-- ESCUDO DO FUTEBOL -->
+  <section class="section" aria-labelledby="escudo-titulo">
+    <div class="container">
+      <div class="identity-head" data-reveal>
+        <h2 class="section-title" id="escudo-titulo">O escudo do futebol</h2>
+        <div>
+          <p class="identity-lead">Uma associação. Uma modalidade.</p>
+          <p class="section-lead">
+            A logo representa a associação; o escudo leva essa identidade para dentro de campo.
+            O café no escudo representa as raízes da nossa cidade: muitos jogadores começam
+            brincando nos terreiros de café, e a cultura cafeeira movimenta a economia local,
+            gerando os recursos que ajudam a tornar o esporte possível.
+          </p>
+        </div>
+      </div>
+
+      <Anatomy
+        src="/brand/escudo-real.webp"
+        alt="Escudo do futebol da REAL com bola, pé de café, grãos de café e o ano de fundação 2025"
+        imgWidth={0.36}
+        imgRatio={1}
+        boxHeight={80}
+        items={ESCUDO_ANATOMY}
+      />
+    </div>
+  </section>
+
+  <!-- GUARDA-CHUVA -->
+  <section class="section section--alt" aria-labelledby="modalidades-futuras-titulo">
     <div class="container">
       <div class="section-head section-head--center" data-reveal>
-        <p class="eyebrow">Identidade Visual</p>
-        <h2 class="section-title">O significado das cores que vestimos</h2>
+        <h2 class="section-title" id="modalidades-futuras-titulo">Uma só história, muitas possibilidades</h2>
         <p class="section-lead">
-          Cada cor do escudo e do uniforme da Associação Rumo ao Esporte e ao Lazer carrega um valor
-          construído junto com nossos alunos.
+          A Associação REAL reúne o futebol e está pronta para acolher outros esportes. Cada
+          modalidade nova ganha o seu próprio escudo, debaixo da mesma marca.
         </p>
       </div>
+      <Umbrella />
+    </div>
+  </section>
 
-      <div class="palette-grid" data-reveal>
-        {
-          paletaOficial.map((cor) => (
-            <article class="palette-swatch">
-              <div class="palette-swatch__color" style={`background-color: ${cor.hex};`} />
-              <div class="palette-swatch__body">
-                <strong>{cor.name}</strong>
-                <span>{cor.meaning}</span>
-              </div>
-            </article>
-          ))
-        }
+  <!-- PILARES DO ESTATUTO -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="section-head__text">
+          <h2 class="section-title">O que diz o nosso estatuto</h2>
+          <p class="section-lead">
+            O Art. 1º define seis frentes de trabalho, em Martins Soares e nos municípios vizinhos.
+          </p>
+        </div>
+        <a href="/transparencia" class="btn btn--outline-navy">Ler o estatuto completo</a>
       </div>
 
-      <div style="text-align: center; margin-top: 2.5rem;">
+      <ol class="pillar-list" data-reveal>
+        {
+          areasAtuacao.map((area) => (
+            <li class="pillar">
+              <span class="pillar__num" aria-hidden="true">{area.num}</span>
+              <div>
+                <h3>{area.title}</h3>
+                <p>{area.desc}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="btn-row" style="margin-top: 2.75rem;">
         <a href="/faca-parte" class="btn btn--primary btn--lg">Fazer parte desta história</a>
       </div>
     </div>

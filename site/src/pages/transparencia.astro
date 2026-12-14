@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Waves from '../components/Waves.astro';
 import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
 
 const { contact } = DEFAULT_SITE_CMS_CONTENT;
@@ -39,7 +40,7 @@ const breadcrumbSchema = {
   canonicalPath="/transparencia"
   extraSchema={breadcrumbSchema}
 >
-  <section class="page-hero brand-ribbon">
+  <section class="page-hero">
     <div class="page-hero__bg" aria-hidden="true">
       <img src="/images/amistoso-reduto-torcida.webp" alt="" />
     </div>
@@ -49,21 +50,20 @@ const breadcrumbSchema = {
         <span aria-hidden="true">/</span>
         <span>Transparência</span>
       </nav>
-      <p class="eyebrow eyebrow--gold">Seriedade &amp; Governança</p>
-      <h1 class="page-hero__title">Transparência, Estatuto e Proteção Infantil</h1>
+      <h1 class="page-hero__title">Transparência, estatuto e proteção infantil</h1>
       <p class="page-hero__lead">
         A Associação Rumo ao Esporte e ao Lazer (REAL) atua em estrita conformidade jurídica, sem
         fins lucrativos, com prestação de contas aberta e proteção integral às crianças e jovens.
       </p>
     </div>
+    <Waves front="var(--branco)" mid="var(--azul-real-claro)" back="var(--azul-onda)" />
   </section>
 
   <!-- DADOS OFICIAIS + ESTATUTO PDF -->
   <section class="section">
     <div class="container split-grid">
-      <div class="info-card" data-reveal="left">
-        <p class="eyebrow">Registro Jurídico</p>
-        <h2 class="section-title" style="font-size: 1.75rem;">Identificação Oficial</h2>
+      <div class="info-card" data-reveal>
+        <h2 class="section-title" style="font-size: 1.75rem;">Identificação oficial</h2>
         <div class="data-table-wrap" style="margin-top: 1rem;">
           <table class="data-table">
             <tbody>
@@ -100,8 +100,8 @@ const breadcrumbSchema = {
         </div>
       </div>
 
-      <div class="info-card" style="background: var(--navy-900); color: #fff;" data-reveal="right">
-        <p class="eyebrow eyebrow--gold">Documento Público</p>
+      <div class="info-card" style="background: var(--azul-serra); color: #fff;" data-reveal>
+        <p class="eyebrow eyebrow--gold">Documento público</p>
         <h3 style="color: #fff; font-family: var(--font-display); font-size: 1.55rem;">
           Estatuto Social da Associação REAL
         </h3>
@@ -140,8 +140,7 @@ const breadcrumbSchema = {
     <div class="container">
       <div class="section-head" data-reveal>
         <div class="section-head__text">
-          <p class="eyebrow">Capítulo III do Estatuto</p>
-          <h2 class="section-title">Estrutura de Administração</h2>
+          <h2 class="section-title">Quem administra a associação</h2>
         </div>
       </div>
 
@@ -161,8 +160,7 @@ const breadcrumbSchema = {
   <!-- PROTEÇÃO ECA -->
   <section class="section">
     <div class="container container--narrow">
-      <article class="info-card" style="border-left: 5px solid var(--green-500);" data-reveal>
-        <p class="eyebrow">Capítulo V • Arts. 31 a 37 do Estatuto</p>
+      <article class="info-card" style="border-left: 5px solid var(--verde);" data-reveal>
         <h2 class="section-title" style="font-size: 1.85rem;">
           Compromisso Inegociável com o ECA (Proteção a Crianças e Adolescentes)
         </h2>

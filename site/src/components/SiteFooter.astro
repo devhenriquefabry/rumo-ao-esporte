@@ -1,33 +1,29 @@
 ---
 import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
+import Waves from './Waves.astro';
 
 const { contact, portalLinks } = DEFAULT_SITE_CMS_CONTENT;
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
+  <Waves front="var(--azul-real)" mid="var(--azul-real-claro)" back="var(--azul-onda)" />
   <div class="container">
     <div class="footer-grid">
-      <div>
-        <div class="footer-brand">
-          <img
-            src="/brand/escudo-real.webp"
-            alt="Escudo Associação Rumo ao Esporte e ao Lazer"
-            width="58"
-            height="58"
-            loading="lazy"
-          />
-          <div>
-            <strong>Associação Rumo ao Esporte e ao Lazer</strong>
-            <span>REAL • Esporte, Cultura, Lazer e Saúde</span>
-          </div>
-        </div>
+      <div class="footer-brand">
+        <img
+          src="/brand/real-logo.webp"
+          alt="Logo REAL — Associação Rumo ao Esporte e ao Lazer"
+          width="900"
+          height="724"
+          loading="lazy"
+        />
         <p class="footer-desc">
-          Associação privada sem fins lucrativos dedicada à inclusão social, formação cidadã e
-          desenvolvimento esportivo de crianças, jovens e famílias em Martins Soares-MG e região.
+          Associação sem fins lucrativos que leva esporte, lazer e cuidado a crianças, jovens e
+          famílias de Martins Soares e região.
         </p>
-        <p style="font-family: var(--font-ui); font-size: 0.82rem; color: rgba(255,255,255,0.72);">
-          CNPJ: <span data-cms-text="contact.cnpj">{contact.cnpj}</span>
+        <p class="footer-meta">
+          CNPJ <span data-cms-text="contact.cnpj">{contact.cnpj}</span>
         </p>
       </div>
 
@@ -35,52 +31,52 @@ const year = new Date().getFullYear();
         <h4>Institucional</h4>
         <ul class="footer-links">
           <li><a href="/">Início</a></li>
-          <li><a href="/sobre">Sobre a Associação</a></li>
-          <li><a href="/modalidades">Modalidades e Categorias</a></li>
-          <li><a href="/galeria">Galeria de Fotos</a></li>
+          <li><a href="/sobre">Sobre a associação</a></li>
+          <li><a href="/modalidades">Modalidades e categorias</a></li>
+          <li><a href="/galeria">Galeria de fotos</a></li>
           <li><a href="/patrocinadores">Patrocinadores</a></li>
-          <li><a href="/transparencia">Transparência e Estatuto</a></li>
+          <li><a href="/transparencia">Transparência e estatuto</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h4>Sistema e Inscrição</h4>
+        <h4>Inscrição e acessos</h4>
         <ul class="footer-links">
-          <li><a href="/faca-parte">Como Fazer Parte</a></li>
+          <li><a href="/faca-parte">Como fazer parte</a></li>
           <li>
             <a href={portalLinks.registrationUrl} data-cms-href="portalLinks.registrationUrl">
-              Formulário de Inscrição
+              Formulário de inscrição
             </a>
           </li>
           <li>
             <a href={portalLinks.studentLoginUrl} data-cms-href="portalLinks.studentLoginUrl">
-              Portal do Responsável / Aluno
+              Portal do responsável
             </a>
           </li>
           <li>
             <a href={portalLinks.eventsUrl} data-cms-href="portalLinks.eventsUrl">
-              Eventos e Campeonatos
+              Eventos e campeonatos
             </a>
           </li>
           <li>
             <a href={portalLinks.teacherUrl} data-cms-href="portalLinks.teacherUrl">
-              Área do Professor
+              Área do professor
             </a>
           </li>
           <li>
             <a href={portalLinks.adminLoginUrl} data-cms-href="portalLinks.adminLoginUrl">
-              Painel Administrativo
+              Painel administrativo
             </a>
           </li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h4>Atendimento e Sede</h4>
+        <h4>Atendimento</h4>
         <ul class="footer-links">
           <li>
             <span data-cms-text="contact.address">{contact.address}</span><br />
-            <span data-cms-text="contact.cityState">{contact.cityState}</span> • CEP{' '}
+            <span data-cms-text="contact.cityState">{contact.cityState}</span>, CEP{' '}
             <span data-cms-text="contact.cep">{contact.cep}</span>
           </li>
           <li>
@@ -107,16 +103,16 @@ const year = new Date().getFullYear();
               Instagram: <span data-cms-text="contact.instagramHandle">{contact.instagramHandle}</span>
             </a>
           </li>
-          <li><a href="/contato">Enviar mensagem ou ver mapa</a></li>
+          <li><a href="/contato">Mandar mensagem ou ver o mapa</a></li>
         </ul>
       </div>
     </div>
 
     <div class="footer-bottom">
       <p>
-        © {year} Associação Rumo ao Esporte e ao Lazer (REAL). Todos os direitos reservados.
+        © {year} Associação Rumo ao Esporte e ao Lazer (REAL)
       </p>
-      <p>Fundada em 10 de abril de 2025 • Martins Soares, Minas Gerais</p>
+      <p>Fundada em 10 de abril de 2025 em Martins Soares, Minas Gerais</p>
     </div>
   </div>
 </footer>

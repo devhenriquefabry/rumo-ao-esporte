@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Waves from '../components/Waves.astro';
 import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
 
 const photos = DEFAULT_SITE_CMS_CONTENT.gallery.filter((p) => p.visible);
@@ -21,7 +22,7 @@ const breadcrumbSchema = {
   canonicalPath="/galeria"
   extraSchema={breadcrumbSchema}
 >
-  <section class="page-hero brand-ribbon">
+  <section class="page-hero">
     <div class="page-hero__bg" aria-hidden="true">
       <img src="/images/hero-torneio-caparao.webp" alt="" />
     </div>
@@ -31,13 +32,13 @@ const breadcrumbSchema = {
         <span aria-hidden="true">/</span>
         <span>Galeria</span>
       </nav>
-      <p class="eyebrow eyebrow--gold">Arquivo Fotográfico Oficial</p>
-      <h1 class="page-hero__title">Galeria de Fotos e Momentos</h1>
+      <h1 class="page-hero__title">Fotos dos treinos, torneios e encontros</h1>
       <p class="page-hero__lead">
         Registros reais das nossas equipes nos treinos, torneios regionais e encontros com as
         famílias. Clique em qualquer imagem para ampliar.
       </p>
     </div>
+    <Waves front="var(--branco)" mid="var(--azul-real-claro)" back="var(--azul-onda)" />
   </section>
 
   <section class="section">
@@ -72,7 +73,7 @@ const breadcrumbSchema = {
               <img src={photo.url} alt={photo.caption} loading="lazy" />
               <div class="gallery-card__overlay">
                 <span class="gallery-card__album">
-                  {photo.event ? `${photo.album} • ${photo.event}` : photo.album}
+                  {photo.event ? `${photo.event}, ${photo.album}` : photo.album}
                 </span>
                 <span class="gallery-card__caption">{photo.caption}</span>
               </div>

@@ -96,19 +96,19 @@ export interface SiteCmsContent {
 export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
   announcement: {
     enabled: true,
-    text: 'Inscrições 2026 abertas em Martins Soares-MG — Bolsas via CadÚnico.',
+    text: 'Inscrições abertas para 2026, com bolsa integral para famílias do CadÚnico.',
     linkLabel: 'Saiba como participar',
     linkHref: '/faca-parte',
   },
   hero: {
-    kicker: 'Martins Soares — MG • Fundada em 2025',
-    title: 'Transformando o futuro pelo esporte e ',
-    titleHighlight: 'cidadania.',
+    kicker: 'Martins Soares, Minas Gerais',
+    title: 'Melhorando a qualidade de vida ',
+    titleHighlight: 'das pessoas pelo esporte.',
     subtitle:
-      'A Associação Rumo ao Esporte e ao Lazer (REAL) promove inclusão social, futebol de base masculino e feminino, cultura, saúde e oportunidades reais para crianças, jovens e famílias da nossa cidade.',
-    primaryCtaLabel: 'Faça Parte',
+      'Futebol de base para meninos e meninas a partir dos 3 anos, com treino de verdade, perto de casa, e as famílias acompanhando tudo pelo celular.',
+    primaryCtaLabel: 'Inscrever meu filho',
     primaryCtaHref: '/faca-parte',
-    secondaryCtaLabel: 'Entrar no Portal',
+    secondaryCtaLabel: 'Portal do responsável',
     secondaryCtaHref: '/aluno/login',
     slides: [
       {
@@ -116,28 +116,28 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
         imageUrl: '/images/hero-equipe-campo.webp',
         alt: 'Atletas, professores e famílias reunidos no campo durante ação da Associação REAL',
         caption: 'Integração entre atletas, comissão técnica e famílias em Martins Soares',
-        location: 'Martins Soares — MG',
+        location: 'Martins Soares, MG',
       },
       {
         id: 'slide-2',
         imageUrl: '/images/hero-copa-kids.webp',
         alt: 'Equipes da Associação REAL com medalhas e bandeira na 1ª Copa Kids de Pinheiro de Minas',
         caption: 'Delegação REAL premiada na 1ª Copa Kids de Pinheiro de Minas',
-        location: 'Pinheiro de Minas — MG',
+        location: 'Pinheiro de Minas, MG',
       },
       {
         id: 'slide-3',
         imageUrl: '/images/hero-torneio-caparao.webp',
         alt: 'Equipe e diretoria da REAL no 3º Torneio do Marcão em Alto Caparaó',
         caption: 'Representando Martins Soares no 3º Torneio do Marcão',
-        location: 'Alto Caparaó — MG',
+        location: 'Alto Caparaó, MG',
       },
       {
         id: 'slide-4',
         imageUrl: '/images/hero-amistoso-manhumirim.webp',
         alt: 'Meninos e meninas uniformizados da equipe REAL em amistoso em Manhumirim',
         caption: 'Futebol masculino e feminino em intercâmbio esportivo regional',
-        location: 'Manhumirim — MG',
+        location: 'Manhumirim, MG',
       },
     ],
   },
@@ -178,7 +178,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       url: '/images/hero-torneio-caparao.webp',
       album: 'Campeonatos',
       caption: 'Elenco e comissão técnica no 3º Torneio do Marcão',
-      event: '3º Torneio do Marcão — Alto Caparaó',
+      event: '3º Torneio do Marcão, Alto Caparaó',
       visible: true,
     },
     {
@@ -186,7 +186,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       url: '/images/futebol-acao-1.webp',
       album: 'Campeonatos',
       caption: 'Condução de bola e técnica individual em quadra',
-      event: '3º Torneio do Marcão — Alto Caparaó',
+      event: '3º Torneio do Marcão, Alto Caparaó',
       visible: true,
     },
     {
@@ -194,7 +194,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       url: '/images/futebol-acao-2.webp',
       album: 'Campeonatos',
       caption: 'Concentração e orientação da comissão técnica à beira da quadra',
-      event: '3º Torneio do Marcão — Alto Caparaó',
+      event: '3º Torneio do Marcão, Alto Caparaó',
       visible: true,
     },
     {
@@ -202,7 +202,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       url: '/images/futebol-goleiro.webp',
       album: 'Campeonatos',
       caption: 'Goleiro da REAL em reposição rápida de jogo',
-      event: '3º Torneio do Marcão — Alto Caparaó',
+      event: '3º Torneio do Marcão, Alto Caparaó',
       visible: true,
     },
     {
@@ -210,7 +210,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       url: '/images/futebol-disputa.webp',
       album: 'Campeonatos',
       caption: 'Marcação e competitividade com respeito em quadra',
-      event: '3º Torneio do Marcão — Alto Caparaó',
+      event: '3º Torneio do Marcão, Alto Caparaó',
       visible: true,
     },
     {
@@ -218,7 +218,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       url: '/images/futebol-drible.webp',
       album: 'Campeonatos',
       caption: 'Formação técnica desde as categorias de base',
-      event: '3º Torneio do Marcão — Alto Caparaó',
+      event: '3º Torneio do Marcão, Alto Caparaó',
       visible: true,
     },
     {
@@ -226,7 +226,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       url: '/images/futebol-ataque.webp',
       album: 'Campeonatos',
       caption: 'Arrancada ofensiva com o manto oficial da REAL',
-      event: '3º Torneio do Marcão — Alto Caparaó',
+      event: '3º Torneio do Marcão, Alto Caparaó',
       visible: true,
     },
     {
@@ -234,7 +234,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       url: '/images/hero-amistoso-manhumirim.webp',
       album: 'Amistosos',
       caption: 'Equipe mista reunida antes da partida em Manhumirim',
-      event: 'Amistoso Manhumirim — MG',
+      event: 'Amistoso Manhumirim, MG',
       visible: true,
     },
     {
@@ -242,7 +242,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       url: '/images/amistoso-manhumirim-1.webp',
       album: 'Amistosos',
       caption: 'Categorias Sub-09, Sub-11 e Sub-15 em intercâmbio esportivo',
-      event: 'Amistoso Manhumirim — MG',
+      event: 'Amistoso Manhumirim, MG',
       visible: true,
     },
     {
@@ -250,7 +250,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       url: '/images/amistoso-reduto-1.webp',
       album: 'Amistosos',
       caption: 'Integração com equipes vizinhas no amistoso de Reduto',
-      event: 'Amistoso Reduto — MG',
+      event: 'Amistoso Reduto, MG',
       visible: true,
     },
     {
@@ -258,7 +258,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       url: '/images/amistoso-reduto-torcida.webp',
       album: 'Amistosos',
       caption: 'Arquibancada cheia de pais e familiares apoiando os jovens',
-      event: 'Amistoso Reduto — MG',
+      event: 'Amistoso Reduto, MG',
       visible: true,
     },
     {
@@ -307,7 +307,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       id: 'news-1',
       title: 'Delegação da REAL conquista medalhas na 1ª Copa Kids de Pinheiro de Minas',
       category: 'Campeonatos',
-      date: 'Agosto • 2026',
+      date: 'Agosto de 2026',
       summary:
         'Com torcida presente das famílias e apoio dos nossos patrocinadores, nossas categorias de base brilharam dentro e fora das quadras.',
       imageUrl: '/images/copa-kids-equipe.webp',
@@ -327,7 +327,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       id: 'news-3',
       title: 'Amistosos em Manhumirim, Reduto e Ubá fortalecem formação dos jovens',
       category: 'Intercâmbio',
-      date: 'Maio • 2026',
+      date: 'Maio de 2026',
       summary:
         'Encontros nas categorias Sub-09, Sub-11, Sub-13 e Sub-15 promovem vivência esportiva, amizade e experiência de jogo para meninos e meninas.',
       imageUrl: '/images/amistoso-reduto-1.webp',
@@ -336,7 +336,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
     {
       id: 'news-4',
       title: 'Ação de Páscoa e acolhimento às famílias no campo de treinamento',
-      category: 'Ação Social',
+      category: 'Ação social',
       date: 'Comunidade',
       summary:
         'Mais que treinos: momentos de partilha, entrega de lembranças e fortalecimento dos laços comunitários entre diretoria, pais e atletas.',
@@ -348,10 +348,10 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
     {
       id: 'test-1',
       author: 'Mãe de atleta Sub-11',
-      role: 'Família Associada • Martins Soares-MG',
+      role: 'Família associada, Martins Soares-MG',
       quote:
         'Ver meu filho animado para treinar, com uniforme, acompanhamento de verdade e cercado de bons valores mudou a rotina da nossa casa.',
-      visible: true,
+      visible: false,
     },
     {
       id: 'test-2',
@@ -359,7 +359,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       role: 'Patrocinador Oficial REAL',
       quote:
         'Apoiar a Associação Rumo ao Esporte é investir direto no futuro das nossas crianças. A organização com documentos, prestação de contas e eventos passa total confiança.',
-      visible: true,
+      visible: false,
     },
     {
       id: 'test-3',
@@ -367,7 +367,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
       role: 'Formação Esportiva e Cidadã',
       quote:
         'No campo e na quadra ensinamos disciplina, respeito aos colegas e responsabilidade escolar. O talento aparece quando existe oportunidade contínua.',
-      visible: true,
+      visible: false,
     },
   ],
   contact: {
@@ -377,7 +377,7 @@ export const DEFAULT_SITE_CMS_CONTENT: SiteCmsContent = {
     instagramHandle: '@rumoaoesporte2025',
     instagramUrl: 'https://www.instagram.com/rumoaoesporte2025/',
     address: 'Avenida Cota Emerick, nº 87, Centro',
-    cityState: 'Martins Soares — MG',
+    cityState: 'Martins Soares, MG',
     cep: '36972-000',
     cnpj: '60.642.277/0001-40',
     officeHours: 'Segunda a Sexta, 08h às 18h',

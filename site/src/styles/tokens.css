@@ -1,73 +1,73 @@
 /* ==========================================================================
-   Associação Rumo ao Esporte e ao Lazer (REAL) — Design Tokens
-   Fidelidade absoluta à identidade visual oficial (PADRÃO DE CORES E FONTES)
+   Associação Rumo ao Esporte e ao Lazer (REAL) — Tokens visuais
+   Cores tiradas da logo oficial (sol, folhas de café, ondas/montanhas) e da
+   bandeira de Martins Soares (verde, branco e azul).
    ========================================================================== */
 
 :root {
-  /* Paleta Oficial REAL */
-  --navy-950: #001429;
-  --navy-900: #001f42;
-  --navy-800: #002852;
-  --navy-700: #003366; /* Azul escuro oficial: Confiança, seriedade */
-  --navy-600: #0b4680;
-  --navy-100: #e7eef7;
-  --navy-50: #f2f6fb;
+  /* Azul da logo e da serra */
+  --azul-real: #133d8f;      /* fundo da logo oficial */
+  --azul-real-claro: #2c5bb8;
+  --azul-onda: #5b8fd8;      /* reflexo das ondas da logo */
+  --azul-serra: #0b2559;     /* textos fortes e sobreposições */
+  --azul-noite: #071a42;
 
-  --green-700: #146c2a;
-  --green-600: #1e8a38;
-  --green-500: #28a745; /* Verde oficial: Esperança, ação */
-  --green-400: #38c159;
-  --green-100: #e6f6ea;
+  /* Verde das lavouras de café / bandeira */
+  --verde: #1e8b3e;
+  --verde-escuro: #156a2e;
+  --verde-claro: #e3f3e7;
 
-  --gold-700: #8f6908;
-  --gold-600: #b88910;
-  --gold-500: #d4a017; /* Dourado oficial: Superação, virtude */
-  --gold-400: #eab82e;
-  --gold-100: #fcf4dc;
+  /* Sol da logo */
+  --sol: #f2b81b;
+  --sol-escuro: #b98400;
 
-  /* Neutros & Superfícies */
-  --ink: #0a131f;
-  --ink-secondary: #2c3e52;
-  --ink-muted: #526478;
-  --surface: #ffffff;
-  --surface-alt: #f4f7fb;
-  --surface-warm: #fafbfd;
-  --border: rgba(0, 51, 102, 0.12);
-  --border-strong: rgba(0, 51, 102, 0.22);
+  /* Café (usado só na história do escudo) */
+  --cafe: #6b3f1d;
+
+  /* Neutros */
+  --tinta: #0e1e3d;
+  --tinta-2: #33415c;
+  --tinta-3: #5a6782;
+  --branco: #ffffff;
+  --nevoa: #eef3f8;
+  --nevoa-2: #e1e9f2;
+  --linha: rgba(11, 37, 89, 0.12);
+  --linha-forte: rgba(11, 37, 89, 0.24);
 
   /* Tipografia */
-  --font-display: 'Unbounded', system-ui, -apple-system, sans-serif;
-  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-body: 'Merriweather Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Espaçamento & Layout */
-  --container-max: 1240px;
-  --container-narrow: 920px;
-  --gutter: clamp(1rem, 3vw, 2rem);
-  --section-py: clamp(4rem, 7vw, 6.5rem);
+  /* Escala (razão ~1.25, títulos condensados podem ser maiores) */
+  --fs-sm: 0.875rem;
+  --fs-base: 1.0625rem;
+  --fs-md: 1.1875rem;
+  --fs-lg: clamp(1.35rem, 1.1rem + 0.8vw, 1.6rem);
+  --fs-xl: clamp(1.9rem, 1.4rem + 1.8vw, 2.7rem);
+  --fs-2xl: clamp(2.4rem, 1.6rem + 3vw, 3.9rem);
+  --fs-hero: clamp(2.9rem, 1.8rem + 4.6vw, 6rem);
 
-  /* Raios & Sombras */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
-  --radius-pill: 999px;
+  /* Layout */
+  --container-max: 1220px;
+  --container-narrow: 860px;
+  --gutter: clamp(1.1rem, 3.5vw, 2rem);
+  --section-py: clamp(4rem, 8vw, 7rem);
 
-  --shadow-xs: 0 1px 3px rgba(0, 27, 56, 0.06);
-  --shadow-sm: 0 4px 14px rgba(0, 27, 56, 0.08);
-  --shadow-md: 0 12px 32px rgba(0, 27, 56, 0.11);
-  --shadow-lg: 0 22px 54px rgba(0, 20, 41, 0.18);
-  --shadow-navy: 0 14px 36px rgba(0, 51, 102, 0.28);
+  /* Raios por hierarquia */
+  --r-foto: 6px;
+  --r-ctrl: 10px;
+  --r-bloco: 20px;
 
-  /* Transições */
+  --sombra-foto: 0 18px 40px -18px rgba(7, 26, 66, 0.45);
+  --sombra-menu: 0 24px 60px -20px rgba(7, 26, 66, 0.45);
+
+  /* Movimento */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
-  /* Z-index */
-  --z-base: 1;
-  --z-sticky: 40;
-  --z-floating: 95;
+  /* Camadas */
   --z-header: 100;
+  --z-floating: 95;
   --z-dropdown: 120;
   --z-drawer: 140;
   --z-modal: 200;

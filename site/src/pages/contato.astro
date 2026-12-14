@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Waves from '../components/Waves.astro';
 import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
 
 const { contact } = DEFAULT_SITE_CMS_CONTENT;
@@ -20,7 +21,7 @@ const breadcrumbSchema = {
   canonicalPath="/contato"
   extraSchema={breadcrumbSchema}
 >
-  <section class="page-hero brand-ribbon">
+  <section class="page-hero">
     <div class="page-hero__bg" aria-hidden="true">
       <img src="/images/sobre-treinador-base.webp" alt="" />
     </div>
@@ -30,20 +31,20 @@ const breadcrumbSchema = {
         <span aria-hidden="true">/</span>
         <span>Contato</span>
       </nav>
-      <p class="eyebrow eyebrow--gold">Atendimento à Comunidade</p>
       <h1 class="page-hero__title">Fale com a Associação REAL</h1>
       <p class="page-hero__lead">
         Tire dúvidas sobre inscrições, horários de treino, Bolsa Social pelo CadÚnico, torneios ou
         propostas de patrocínio.
       </p>
     </div>
+    <Waves front="var(--branco)" mid="var(--azul-real-claro)" back="var(--azul-onda)" />
   </section>
 
   <section class="section">
     <div class="container">
       <div class="cards-grid-4" style="margin-bottom: 3rem;" data-reveal>
         <article class="info-card">
-          <h3>WhatsApp Oficial</h3>
+          <h3>WhatsApp</h3>
           <p style="margin-bottom: 0.9rem;">
             Atendimento direto com a secretaria e diretoria para pais e parceiros.
           </p>
@@ -58,7 +59,7 @@ const breadcrumbSchema = {
         </article>
 
         <article class="info-card">
-          <h3>E-mail Institucional</h3>
+          <h3>E-mail</h3>
           <p style="margin-bottom: 0.9rem;">
             Para documentos, convênios, ofícios e atendimento administrativo.
           </p>
@@ -91,7 +92,7 @@ const breadcrumbSchema = {
           <h3>Sede em Martins Soares</h3>
           <p>
             <span data-cms-text="contact.address">{contact.address}</span><br />
-            <span data-cms-text="contact.cityState">{contact.cityState}</span> •{' '}
+            <span data-cms-text="contact.cityState">{contact.cityState}</span>,{' '}
             <span data-cms-text="contact.cep">{contact.cep}</span><br />
             <small data-cms-text="contact.officeHours">{contact.officeHours}</small>
           </p>
@@ -103,11 +104,10 @@ const breadcrumbSchema = {
           class="form-box"
           data-contact-whatsapp-form
           data-whatsapp-number={contact.whatsapp}
-          data-reveal="left"
+          data-reveal
         >
-          <p class="eyebrow">Mensagem Rápida</p>
           <h2 class="section-title" style="font-size: 1.65rem;">Envie sua mensagem pelo WhatsApp</h2>
-          <p style="color: var(--ink-muted); font-size: 0.92rem; margin-bottom: 1.35rem;">
+          <p style="color: var(--tinta-2); font-size: 0.92rem; margin-bottom: 1.35rem;">
             Preencha os campos abaixo e o site abre o WhatsApp da Associação já com o resumo pronto
             para agilizar seu atendimento.
           </p>
@@ -166,7 +166,7 @@ const breadcrumbSchema = {
           </button>
         </form>
 
-        <div data-reveal="right">
+        <div data-reveal>
           <iframe
             class="map-frame"
             title="Localização da Associação Rumo ao Esporte e ao Lazer em Martins Soares - MG"

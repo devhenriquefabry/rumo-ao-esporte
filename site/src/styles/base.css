@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Base Reset, Tipografia Editorial & Utilitários Estruturais
+   Base: reset, tipografia e estrutura de seções
    ========================================================================== */
 
 *,
@@ -9,21 +9,21 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  background-color: var(--navy-950);
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
 }
 
 body {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.65;
-  color: var(--ink);
-  background-color: var(--surface);
-  overflow-x: clip;
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  color: var(--tinta);
+  background: var(--branco);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
 img,
@@ -68,103 +68,93 @@ blockquote {
   margin: 0;
 }
 
-/* Foco acessível em todo o site */
 :focus-visible {
-  outline: 3px solid var(--gold-500);
+  outline: 3px solid var(--sol);
   outline-offset: 3px;
+  border-radius: 4px;
 }
 
-/* Skip link para leitores de tela e teclado */
+::selection {
+  background: var(--sol);
+  color: var(--azul-serra);
+}
+
 .skip-link {
-  position: fixed;
-  top: -100%;
+  position: absolute;
   left: 1rem;
-  z-index: 999;
-  padding: 0.75rem 1.25rem;
-  background: var(--navy-700);
-  color: #fff;
-  font-family: var(--font-ui);
-  font-weight: 700;
-  border-radius: var(--radius-md);
-  transition: top 0.2s ease;
+  top: -100px;
+  z-index: 1000;
+  padding: 0.75rem 1.1rem;
+  background: var(--sol);
+  color: var(--azul-serra);
+  font-weight: 600;
+  border-radius: var(--r-ctrl);
 }
 
 .skip-link:focus {
   top: 1rem;
 }
 
-/* Tipografia Hierárquica */
-.font-display,
+/* ---------- Tipografia ---------- */
+
 h1,
-h2 {
-  font-family: var(--font-display);
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-  font-weight: 700;
-}
-
+h2,
 h3,
-h4,
-.font-ui {
-  font-family: var(--font-ui);
-  letter-spacing: -0.015em;
-  line-height: 1.25;
+h4 {
+  font-family: var(--font-display);
   font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  color: var(--azul-serra);
+  text-wrap: balance;
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--green-600);
-  margin-bottom: 0.85rem;
+p {
+  text-wrap: pretty;
 }
 
-.eyebrow::before {
-  content: '';
-  width: 24px;
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--green-500), var(--gold-500));
-  flex-shrink: 0;
-}
-
-.eyebrow--gold {
-  color: var(--gold-400);
-}
-
-.eyebrow--gold::before {
-  background: linear-gradient(90deg, var(--gold-500), var(--green-400));
+strong {
+  font-weight: 600;
 }
 
 .section-title {
-  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
-  color: var(--navy-900);
-  margin-bottom: 1rem;
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 0.95;
+  margin-bottom: 1.1rem;
+  max-width: 18ch;
 }
 
 .section-title--light {
-  color: #ffffff;
+  color: var(--branco);
 }
 
 .section-lead {
-  font-family: var(--font-ui);
-  font-size: clamp(1rem, 1.3vw, 1.16rem);
-  line-height: 1.65;
-  color: var(--ink-muted);
-  max-width: 64ch;
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--tinta-2);
+  max-width: 60ch;
 }
 
 .section-lead--light {
-  color: rgba(236, 243, 252, 0.86);
+  color: rgba(235, 242, 252, 0.86);
 }
 
-/* Containers & Seções */
+/* O antigo "eyebrow" (rótulo em caixa alta acima dos títulos) foi aposentado.
+   Onde ainda existir, vira uma linha discreta em caixa normal. */
+.eyebrow {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--verde);
+  margin-bottom: 0.6rem;
+}
+
+.eyebrow--gold {
+  color: var(--sol);
+}
+
+/* ---------- Estrutura ---------- */
+
 .container {
   width: 100%;
   max-width: var(--container-max);
@@ -177,22 +167,17 @@ h4,
 }
 
 .section {
-  position: relative;
   padding-block: var(--section-py);
+  position: relative;
 }
 
 .section--alt {
-  background-color: var(--surface-alt);
-}
-
-.section--navy {
-  background-color: var(--navy-900);
-  color: #ffffff;
+  background: var(--nevoa);
 }
 
 .section--deep {
-  background: linear-gradient(150deg, var(--navy-950) 0%, var(--navy-700) 100%);
-  color: #ffffff;
+  background: var(--azul-real);
+  color: var(--branco);
 }
 
 .section-head {
@@ -200,12 +185,16 @@ h4,
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1.5rem 2.5rem;
-  margin-bottom: clamp(2.25rem, 4vw, 3.5rem);
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
 }
 
 .section-head__text {
   max-width: 680px;
+}
+
+.section-head__text .section-lead {
+  margin-bottom: 0;
 }
 
 .section-head--center {
@@ -214,39 +203,16 @@ h4,
   text-align: center;
 }
 
-.section-head--center .eyebrow {
-  justify-content: center;
-}
-
+.section-head--center .section-title,
 .section-head--center .section-lead {
   margin-inline: auto;
 }
 
-/* Faixas diagonais da marca (inspirado na identidade geométrica da Proposta REAL) */
+/* Compatibilidade: a antiga faixa colorida no rodapé das seções foi removida */
 .brand-ribbon {
   position: relative;
-  overflow: hidden;
 }
 
-.brand-ribbon::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: min(360px, 42vw);
-  height: 12px;
-  background: linear-gradient(
-    90deg,
-    var(--navy-700) 0 34%,
-    var(--gold-500) 34% 66%,
-    var(--green-500) 66% 100%
-  );
-  transform: skewX(-24deg);
-  transform-origin: bottom left;
-  pointer-events: none;
-}
-
-/* Enquadramento seguro para retratos de atletas */
 .img-cover {
   width: 100%;
   height: 100%;
@@ -257,7 +223,7 @@ h4,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 14%;
+  object-position: center 30%;
 }
 
 .sr-only {
@@ -270,4 +236,8 @@ h4,
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.prose-muted {
+  color: var(--tinta-2);
 }

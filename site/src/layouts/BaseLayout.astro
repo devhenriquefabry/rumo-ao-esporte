@@ -40,7 +40,7 @@ const organizationSchema = {
       name: 'Associação Rumo ao Esporte e ao Lazer (REAL)',
       alternateName: ['Associação REAL', 'Escolinha REAL', 'Rumo ao Esporte Martins Soares'],
       url: siteBase,
-      logo: `${siteBase}/brand/escudo-real.webp`,
+      logo: `${siteBase}/brand/real-logo.webp`,
       image: `${siteBase}/og-real.jpg`,
       description:
         'Associação esportiva, cultural e social sem fins lucrativos em Martins Soares-MG, dedicada à formação cidadã de crianças, jovens e famílias pelo esporte.',
@@ -91,7 +91,7 @@ const schemas = [
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#003366" />
+    <meta name="theme-color" content="#133d8f" />
     <link rel="canonical" href={canonicalUrl} />
 
     <!-- Ícones -->
@@ -115,13 +115,14 @@ const schemas = [
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- Google Fonts oficiais (Unbounded, Plus Jakarta Sans e Merriweather Sans) -->
+    <!-- Barlow Condensed (títulos, tom esportivo) + Barlow (texto) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Merriweather+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Unbounded:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <link rel="preload" as="image" href="/brand/real-logo-header.webp" />
 
     {
       schemas.map((schema) => (
@@ -140,7 +141,6 @@ const schemas = [
       hidden={!announcement.enabled}
     >
       <div class="announcement-bar__inner">
-        <span class="announcement-bar__badge">Novidade</span>
         <span data-cms-announcement-text>{announcement.text}</span>
         <a
           href={announcement.linkHref}

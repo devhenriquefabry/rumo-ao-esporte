@@ -1,27 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Waves from '../components/Waves.astro';
 import { DEFAULT_SITE_CMS_CONTENT, SPONSORS_LIST } from '../data/defaultSiteContent';
 
 const { contact, sectionPhotos } = DEFAULT_SITE_CMS_CONTENT;
 
 const cotasPatrocinio = [
   {
-    titulo: 'Uniformes de Jogo e Treino',
+    titulo: 'Uniformes de jogo e treino',
     detalhe:
       'Exposição estratégica nas áreas Master (frente principal), Mangas, Verso Superior, Verso Inferior e Short em todas as competições e ensaios.',
   },
   {
-    titulo: 'Coletes Oficiais de Treino',
+    titulo: 'Coletes de treino',
     detalhe:
       'Presença diária nos treinamentos com destaque na frente e verso dos coletes amarelo e verde usados pelas categorias de base.',
   },
   {
-    titulo: 'Banners, Faixas e Mídia Digital',
+    titulo: 'Banners, faixas e redes sociais',
     detalhe:
       'Exposição nos banners de entrevistas e fotos dos atletas, vinhetas finais de vídeos no Instagram e destaque proporcional aqui no site oficial.',
   },
   {
-    titulo: 'Brindes aos Alunos (Mochilas e Garrafas)',
+    titulo: 'Brindes para os alunos (mochilas e garrafas)',
     detalhe:
       'Sua marca circulando diariamente pelas escolas, ruas e comércios de Martins Soares junto com cada aluno cadastrado.',
   },
@@ -43,7 +44,7 @@ const breadcrumbSchema = {
   canonicalPath="/patrocinadores"
   extraSchema={breadcrumbSchema}
 >
-  <section class="page-hero brand-ribbon">
+  <section class="page-hero">
     <div class="page-hero__bg" aria-hidden="true">
       <img
         src={sectionPhotos.patrocinadoresBanner}
@@ -57,13 +58,13 @@ const breadcrumbSchema = {
         <span aria-hidden="true">/</span>
         <span>Patrocinadores</span>
       </nav>
-      <p class="eyebrow eyebrow--gold">Responsabilidade Social</p>
       <h1 class="page-hero__title">Empresas que caminham com a Associação REAL</h1>
       <p class="page-hero__lead">
         Patrocinar a REAL é mais do que estampar sua marca em uniformes e redes sociais: é investir
         no futuro das crianças de Martins Soares com transparência e retorno institucional.
       </p>
     </div>
+    <Waves front="var(--branco)" mid="var(--azul-real-claro)" back="var(--azul-onda)" />
   </section>
 
   <!-- EMPRESAS PATROCINADORAS ATUAIS -->
@@ -71,7 +72,6 @@ const breadcrumbSchema = {
     <div class="container">
       <div class="section-head" data-reveal>
         <div class="section-head__text">
-          <p class="eyebrow">Apoiadores Oficiais</p>
           <h2 class="section-title">Nosso muito obrigado a cada parceiro</h2>
           <p class="section-lead">
             Prestigie quem fortalece o esporte local. Clique no botão de qualquer patrocinador para
@@ -107,8 +107,7 @@ const breadcrumbSchema = {
   <section class="section section--alt">
     <div class="container">
       <div class="split-grid" style="margin-bottom: 3rem;">
-        <div data-reveal="left">
-          <p class="eyebrow">Proposta Comercial</p>
+        <div data-reveal>
           <h2 class="section-title">Por que patrocinar a Associação REAL?</h2>
           <p class="section-lead" style="margin-bottom: 1.25rem;">
             Um projeto registrado, auditável e com forte presença comunitária em Martins Soares e
@@ -116,15 +115,15 @@ const breadcrumbSchema = {
             uniformes e mídias digitais.
           </p>
           <blockquote
-            style="padding: 1.15rem 1.25rem; border-left: 4px solid var(--gold-500); background: #fff; border-radius: var(--radius-md); color: var(--ink-secondary); font-size: 0.94rem;"
+            style="padding: 1.15rem 1.25rem; border-left: 4px solid var(--sol); background: #fff; border-radius: var(--r-ctrl); color: var(--tinta-2); font-size: 0.94rem;"
           >
             “Cada apoio recebido aqui é fruto de uma escolha livre, consciente e responsável — um
             gesto que transforma o presente e deixa um legado para as próximas gerações.”
           </blockquote>
         </div>
 
-        <div data-reveal="right">
-          <div style="border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-md);">
+        <div data-reveal>
+          <div style="border-radius: var(--r-bloco); overflow: hidden; box-shadow: var(--sombra-foto);">
             <img
               src={sectionPhotos.patrocinadoresBanner}
               alt="Treinador e atleta posando em frente ao banner oficial dos patrocinadores da REAL"
@@ -148,7 +147,7 @@ const breadcrumbSchema = {
       </div>
 
       <div
-        style="margin-top: 2.5rem; padding: 2.2rem; border-radius: var(--radius-xl); background: linear-gradient(145deg, var(--navy-950), var(--navy-700)); color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem;"
+        style="margin-top: 2.5rem; padding: 2.2rem; border-radius: var(--r-bloco); background: linear-gradient(145deg, var(--azul-noite), var(--azul-real)); color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem;"
         data-reveal
       >
         <div style="max-width: 60ch;">

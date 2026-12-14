@@ -1,0 +1,99 @@
+---
+/**
+ * Imagem (logo ou escudo) com anotações ligadas por linhas, no estilo do
+ * material de identidade da associação. As linhas se desenham quando a
+ * seção entra na tela (classe .is-revealed via data-anatomy).
+ *
+ * Coordenadas: a caixa tem 160 unidades de largura. `at` é a posição do
+ * detalhe dentro da imagem (0–1), `y` é a altura do rótulo na caixa.
+ * No celular as linhas somem e os rótulos viram uma lista abaixo da imagem.
+ */
+import type { AnatomyItem } from '../data/identidade';
+
+export interface Props {
+  src: string;
+  alt: string;
+  imgWidth: number; // fração da largura da caixa (ex.: 0.5)
+  imgRatio: number; // altura / largura da imagem
+  boxHeight: number; // altura da caixa em unidades (largura = 160)
+  items: AnatomyItem[];
+  tone?: 'light' | 'dark';
+}
+
+const { src, alt, imgWidth, imgRatio, boxHeight, items, tone = 'light' } = Astro.props;
+
+const W = 160;
+const H = boxHeight;
+const iw = W * imgWidth;
+const ih = iw * imgRatio;
+const left = (W - iw) / 2;
+const top = (H - ih) / 2;
+const gap = 3;
+
+const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(3)}%`;
+
+const computed = items.map((item, i) => {
+  const px = left + item.at[0] * iw;
+  const py = top + item.at[1] * ih;
+  const ax = item.side === 'left' ? left - gap : left + iw + gap;
+  const dy = Math.abs(item.y - py);
+  const kx =
+    item.side === 'left'
+      ? Math.max(ax + 4, px - dy)
+      : Math.min(ax - 4, px + dy);
+  const d = `M${px.toFixed(2)},${py.toFixed(2)} L${kx.toFixed(2)},${item.y.toFixed(2)} L${ax.toFixed(2)},${item.y.toFixed(2)}`;
+  return { ...item, i, px, py, ax, d };
+});
+---
+
+<figure
+  class={`anatomy anatomy--${tone}`}
+  data-anatomy
+  style={`--box-ratio: ${W} / ${H};`}
+>
+  <div class="anatomy__stage">
+    <img
+      class="anatomy__img"
+      src={src}
+      alt={alt}
+      loading="lazy"
+      style={`left: ${pct(left, W)}; top: ${pct(top, H)}; width: ${pct(iw, W)};`}
+    />
+
+    <svg class="anatomy__lines" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      {
+        computed.map((c) => (
+          <path d={c.d} pathLength="1" style={`--i: ${c.i}; stroke: ${c.color ?? 'currentColor'};`} />
+        ))
+      }
+    </svg>
+
+    {
+      computed.map((c) => (
+        <span
+          class="anatomy__dot"
+          aria-hidden="true"
+          style={`left: ${pct(c.px, W)}; top: ${pct(c.py, H)}; --i: ${c.i}; background: ${c.color ?? 'currentColor'};`}
+        />
+      ))
+    }
+  </div>
+
+  <figcaption class="anatomy__legend">
+    {
+      computed.map((c) => (
+        <div
+          class={`anatomy__label anatomy__label--${c.side}`}
+          style={
+            c.side === 'left'
+              ? `right: ${pct(W - c.ax, W)}; top: ${pct(c.y, H)}; --i: ${c.i}; --dot: ${c.color ?? 'currentColor'};`
+              : `left: ${pct(c.ax, W)}; top: ${pct(c.y, H)}; --i: ${c.i}; --dot: ${c.color ?? 'currentColor'};`
+          }
+        >
+          <strong>{c.label}</strong>
+          <span>{c.text}</span>
+        </div>
+      ))
+    }
+  </figcaption>
+</figure>

@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Waves from '../components/Waves.astro';
+import Umbrella from '../components/Umbrella.astro';
 import { DEFAULT_SITE_CMS_CONTENT } from '../data/defaultSiteContent';
 
 const { portalLinks, sectionPhotos } = DEFAULT_SITE_CMS_CONTENT;
@@ -16,9 +18,9 @@ const categorias = [
 ];
 
 const eventosHistorico = [
-  { nome: '1ª Copa Kids de Pinheiro de Minas', categoria: 'Base Infantil & Mirim', local: 'Pinheiro de Minas — MG', img: '/images/hero-copa-kids.webp' },
-  { nome: '3º Torneio do Marcão', categoria: 'Futsal Regional', local: 'Alto Caparaó — MG', img: '/images/hero-torneio-caparao.webp' },
-  { nome: 'Amistosos Intermunicipais', categoria: 'Sub-09, Sub-11 e Sub-15', local: 'Manhumirim, Reduto e Ubá — MG', img: '/images/amistoso-manhumirim-2.webp' },
+  { nome: '1ª Copa Kids de Pinheiro de Minas', categoria: 'Base infantil e mirim', local: 'Pinheiro de Minas, MG', img: '/images/hero-copa-kids.webp' },
+  { nome: '3º Torneio do Marcão', categoria: 'Futsal regional', local: 'Alto Caparaó, MG', img: '/images/hero-torneio-caparao.webp' },
+  { nome: 'Amistosos intermunicipais', categoria: 'Sub-09, Sub-11 e Sub-15', local: 'Manhumirim, Reduto e Ubá, MG', img: '/images/amistoso-manhumirim-2.webp' },
 ];
 
 const breadcrumbSchema = {
@@ -37,7 +39,7 @@ const breadcrumbSchema = {
   canonicalPath="/modalidades"
   extraSchema={breadcrumbSchema}
 >
-  <section class="page-hero brand-ribbon">
+  <section class="page-hero">
     <div class="page-hero__bg" aria-hidden="true">
       <img src="/images/futebol-acao-2.webp" alt="" />
     </div>
@@ -47,26 +49,25 @@ const breadcrumbSchema = {
         <span aria-hidden="true">/</span>
         <span>Modalidades</span>
       </nav>
-      <p class="eyebrow eyebrow--gold">Formação Contínua</p>
-      <h1 class="page-hero__title">Modalidades, Categorias e Competições</h1>
+      <h1 class="page-hero__title">Modalidades, categorias e competições</h1>
       <p class="page-hero__lead">
         Treinos estruturados por idade, participação masculina e feminina, calendário de amistosos
         e um sistema completo de campeonatos com súmula digital.
       </p>
     </div>
+    <Waves front="var(--branco)" mid="var(--azul-real-claro)" back="var(--azul-onda)" />
   </section>
 
   <!-- FUTEBOL DE BASE -->
   <section class="section">
     <div class="container split-grid">
-      <div data-reveal="left">
-        <p class="eyebrow">Carro-Chefe da Associação</p>
-        <h2 class="section-title">Futebol &amp; Futsal — Masculino e Feminino</h2>
+      <div data-reveal>
+        <h2 class="section-title">Futebol e futsal, para meninos e meninas</h2>
         <p class="section-lead" style="margin-bottom: 1.25rem;">
           Atendemos crianças e adolescentes de Martins Soares e região em campo e quadra, com
           alocação automática de turma de acordo com a data de nascimento de cada aluno.
         </p>
-        <p style="color: var(--ink-muted); margin-bottom: 1.5rem;">
+        <p style="color: var(--tinta-2); margin-bottom: 1.5rem;">
           Todo aluno recebe carteirinha digital com QR Code para controle de presença na portaria e
           nos treinos, garantindo tranquilidade total para os pais através do Portal do Responsável.
         </p>
@@ -77,12 +78,12 @@ const breadcrumbSchema = {
             class="btn btn--outline-navy"
             data-cms-href="portalLinks.eventsUrl"
           >
-            Portal de Eventos e Torneios
+            Eventos e torneios
           </a>
         </div>
       </div>
 
-      <div class="photo-collage" data-reveal="right">
+      <div class="photo-collage" data-reveal>
         <div class="photo-collage__main">
           <img
             src={sectionPhotos.futebolDestaque}
@@ -116,7 +117,6 @@ const breadcrumbSchema = {
     <div class="container">
       <div class="section-head" data-reveal>
         <div class="section-head__text">
-          <p class="eyebrow">Estrutura Oficial</p>
           <h2 class="section-title" id="tabela-categorias-titulo">Faixas etárias atendidas</h2>
         </div>
       </div>
@@ -151,7 +151,6 @@ const breadcrumbSchema = {
     <div class="container">
       <div class="section-head" data-reveal>
         <div class="section-head__text">
-          <p class="eyebrow">Experiência em Quadra e Campo</p>
           <h2 class="section-title">Presença regional e novas frentes de lazer</h2>
         </div>
         <a
@@ -159,7 +158,7 @@ const breadcrumbSchema = {
           class="btn btn--navy"
           data-cms-href="portalLinks.eventsUrl"
         >
-          Ver Eventos Abertos
+          Ver eventos abertos
         </a>
       </div>
 
@@ -182,18 +181,19 @@ const breadcrumbSchema = {
         }
       </div>
 
-      <div class="info-card" style="margin-top: 2rem; background: var(--navy-900); color: #fff;" data-reveal>
-        <p class="eyebrow eyebrow--gold">Expansão Prevista no Estatuto (Art. 1º)</p>
-        <h3 style="color: #fff; font-family: var(--font-display); font-size: 1.35rem;">
-          Esporte para toda a comunidade: novas modalidades e projetos para idosos
-        </h3>
-        <p style="color: rgba(235, 243, 252, 0.88);">
-          Além do futebol e futsal de base, o Estatuto da REAL prevê a ampliação contínua para novas
-          modalidades esportivas conforme demanda da comunidade, organização de corridas e
-          torneios regionais e atividades físicas voltadas para a saúde e bem-estar dos idosos de
-          Martins Soares.
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="futuras-titulo">
+    <div class="container">
+      <div class="section-head section-head--center" data-reveal>
+        <h2 class="section-title" id="futuras-titulo">Uma só história, muitas possibilidades</h2>
+        <p class="section-lead">
+          O estatuto prevê novas modalidades conforme a procura das famílias, além de corridas,
+          torneios regionais e atividades para a saúde dos idosos de Martins Soares.
         </p>
       </div>
+      <Umbrella />
     </div>
   </section>
 </BaseLayout>

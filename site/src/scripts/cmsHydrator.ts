@@ -147,8 +147,12 @@ function renderDynamicNews(news: SiteNewsItem[] | undefined) {
 }
 
 function renderDynamicTestimonials(items: SiteTestimonial[] | undefined) {
-  if (!Array.isArray(items) || items.length === 0) return;
+  if (!Array.isArray(items)) return;
   const visible = items.filter((t) => t.visible !== false);
+
+  // A seção só aparece quando existem depoimentos reais publicados no admin.
+  const section = document.querySelector<HTMLElement>('[data-cms-testimonials-section]');
+  if (section) section.hidden = visible.length === 0;
   if (visible.length === 0) return;
 
   const container = document.querySelector<HTMLElement>('[data-cms-testimonials]');
@@ -203,7 +207,7 @@ function createGalleryCard(photo: SiteGalleryPhoto, index: number): HTMLButtonEl
 
   const album = document.createElement('span');
   album.className = 'gallery-card__album';
-  album.textContent = photo.event ? `${photo.album} • ${photo.event}` : photo.album;
+  album.textContent = photo.event ? `${photo.event}, ${photo.album}` : photo.album;
 
   const caption = document.createElement('span');
   caption.className = 'gallery-card__caption';

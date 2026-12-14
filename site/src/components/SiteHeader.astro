@@ -30,18 +30,14 @@ const isCurrent = (href: string) => {
   data-site-header
 >
   <div class="container header-inner">
-    <a href="/" class="brand-lockup" aria-label="Associação Rumo ao Esporte e ao Lazer — Página inicial">
+    <a href="/" class="brand-lockup" aria-label="Associação Rumo ao Esporte e ao Lazer (REAL) — página inicial">
       <img
-        src="/brand/escudo-real.webp"
-        alt="Escudo oficial Associação Rumo ao Esporte e ao Lazer (REAL)"
-        class="brand-lockup__crest"
-        width="48"
-        height="48"
+        src="/brand/real-logo-header.webp"
+        alt="Logo REAL — Associação Rumo ao Esporte e ao Lazer"
+        class="brand-logo"
+        width="560"
+        height="432"
       />
-      <div class="brand-lockup__text">
-        <span class="brand-lockup__title">Rumo ao Esporte</span>
-        <span class="brand-lockup__sub">Associação REAL • MG</span>
-      </div>
     </a>
 
     <nav class="nav-desktop" aria-label="Navegação principal">
@@ -89,7 +85,7 @@ const isCurrent = (href: string) => {
             role="menuitem"
             data-cms-href="portalLinks.studentLoginUrl"
           >
-            <span class="portal-dropdown__title">Portal do Responsável / Aluno</span>
+            <span class="portal-dropdown__title">Portal do responsável</span>
             <span class="portal-dropdown__desc">Carteirinha, horários, convocações e mensalidades</span>
           </a>
           <a
@@ -98,7 +94,7 @@ const isCurrent = (href: string) => {
             role="menuitem"
             data-cms-href="portalLinks.eventsUrl"
           >
-            <span class="portal-dropdown__title">Eventos e Campeonatos</span>
+            <span class="portal-dropdown__title">Eventos e campeonatos</span>
             <span class="portal-dropdown__desc">Inscrições em torneios, jogos e tabelas</span>
           </a>
           <a
@@ -107,7 +103,7 @@ const isCurrent = (href: string) => {
             role="menuitem"
             data-cms-href="portalLinks.teacherUrl"
           >
-            <span class="portal-dropdown__title">Área do Professor</span>
+            <span class="portal-dropdown__title">Área do professor</span>
             <span class="portal-dropdown__desc">Chamada das turmas e convocações</span>
           </a>
           <a
@@ -116,14 +112,14 @@ const isCurrent = (href: string) => {
             role="menuitem"
             data-cms-href="portalLinks.adminLoginUrl"
           >
-            <span class="portal-dropdown__title">Painel Administrativo</span>
+            <span class="portal-dropdown__title">Painel administrativo</span>
             <span class="portal-dropdown__desc">Gestão da diretoria e controle do site</span>
           </a>
         </div>
       </div>
 
       <a href="/faca-parte" class="btn btn--primary btn--sm" id="header-faca-parte-btn">
-        Faça Parte
+        Faça parte
       </a>
     </div>
 
@@ -149,13 +145,9 @@ const isCurrent = (href: string) => {
   <div class="mobile-drawer__backdrop" data-drawer-close></div>
   <div class="mobile-drawer__panel" role="dialog" aria-modal="true" aria-label="Menu principal">
     <div class="mobile-drawer__head">
-      <div class="brand-lockup">
-        <img src="/brand/escudo-real.webp" alt="Escudo REAL" class="brand-lockup__crest" width="40" height="40" />
-        <div class="brand-lockup__text">
-          <span class="brand-lockup__title">Associação REAL</span>
-          <span class="brand-lockup__sub">Martins Soares • MG</span>
-        </div>
-      </div>
+      <a href="/" aria-label="Página inicial">
+        <img src="/brand/real-logo-escuro.webp" alt="Logo REAL — Associação Rumo ao Esporte e ao Lazer" width="900" height="724" />
+      </a>
       <button type="button" class="mobile-drawer__close" data-drawer-close aria-label="Fechar menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18" />
@@ -175,28 +167,28 @@ const isCurrent = (href: string) => {
     </nav>
 
     <div class="mobile-drawer__portals">
-      <span class="mobile-drawer__label">Inscrição e Acessos</span>
-      <a href="/faca-parte" class="btn btn--primary">Faça Parte da Associação</a>
+      <span class="mobile-drawer__label">Inscrição e acessos</span>
+      <a href="/faca-parte" class="btn btn--primary">Faça parte da associação</a>
       <a
         href={portalLinks.studentLoginUrl}
         class="btn btn--outline-navy"
         data-cms-href="portalLinks.studentLoginUrl"
       >
-        Entrar — Portal do Responsável
+        Portal do responsável
       </a>
       <a
         href={portalLinks.eventsUrl}
         class="btn btn--outline-navy"
         data-cms-href="portalLinks.eventsUrl"
       >
-        Eventos e Campeonatos
+        Eventos e campeonatos
       </a>
       <a
         href={portalLinks.adminLoginUrl}
         class="btn btn--outline-navy"
         data-cms-href="portalLinks.adminLoginUrl"
       >
-        Painel Administrativo
+        Painel administrativo
       </a>
     </div>
   </div>
