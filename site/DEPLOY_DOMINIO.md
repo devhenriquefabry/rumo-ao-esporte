@@ -38,6 +38,8 @@ npm install
 npm run build
 ```
 
+> **Antes do primeiro build numa máquina nova:** copie `.env.example` para `.env` (o `.env` não vai para o Git). O build **para com erro** se `VITE_WORKER_URL` estiver faltando, porque sem ele Pix, carteirinha, portaria e eventos quebram em produção. Se você usa `VITE_WHATSAPP_URL`/`VITE_WHATSAPP_API_KEY` no seu `.env` local, mantenha os mesmos valores (sem eles o painel de mensagens usa a configuração salva no Firestore).
+
 `npm run build` executa `scripts/build-hosting.mjs`, que:
 1. Gera o app React (`npm run build:app`) em `dist/` e renomeia `dist/index.html` → `dist/app.html`.
 2. Instala (se preciso) e gera o site Astro (`site/dist/`).

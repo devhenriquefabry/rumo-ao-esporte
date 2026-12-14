@@ -40,6 +40,17 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => {
   return statSync(full).isDirectory() ? walk(full) : [full];
 });
 
+// 0. Variáveis de ambiente obrigatórias do app (vêm do .env, que não vai para o Git).
+//    VITE_WORKER_URL não tem valor padrão no código: sem ele Pix, carteirinha,
+//    portaria e eventos quebram em produção. Melhor falhar o build aqui.
+const { loadEnv } = await import('vite');
+const env = { ...loadEnv('production', root, 'VITE_'), ...process.env };
+const missingEnv = ['VITE_WORKER_URL'].filter((key) => !env[key]);
+if (missingEnv.length > 0) {
+  console.error(`\n✖ Faltando no .env: ${missingEnv.join(', ')}. Copie .env.example para .env e confira os valores.`);
+  process.exit(1);
+}
+
 // 1. Sistema React -> dist/
 run('npm run build:app');
 
