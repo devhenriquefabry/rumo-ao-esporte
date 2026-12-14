@@ -30,6 +30,7 @@ import { useDialog } from '../context/CustomDialogContext';
 import { generateOverduePDF } from './AdminDashboard/utils/pdfGenerator';
 import { expenseService } from '../utils/expenseService';
 import PaymentReceiptModal from '../components/admin/PaymentReceiptModal';
+import { paymentMethodLabel } from '../utils/manualSettlement';
 
 
 
@@ -387,6 +388,7 @@ export default function AdminStats() {
         let pix = 0;
         let boleto = 0;
         const total = monthlyPayments.reduce((acc: number, p: any) => {
+            if (p.manualSettlement) return acc;
             const type = String(p.billingType || '').toUpperCase();
             if (type === 'PIX') {
                 pix++;
@@ -1699,11 +1701,12 @@ export default function AdminStats() {
                                                 {selectedDayType === 'payment' ? (
                                                     <>
                                                         PAGO COM {
-                                                            item.billingType === 'CREDIT_CARD' ? <><CreditCard size={14} color="#3b82f6" /> CARTÃO</> :
-                                                                item.billingType === 'PIX' ? <><QrCode size={14} color="#00bfa5" /> PIX</> :
-                                                                    item.billingType === 'BOLETO' ? <><FileText size={14} color="#f59e0b" /> BOLETO</> :
-                                                                        item.billingType === 'RECEIVED_IN_CASH' ? <><Banknote size={14} color="#10b981" /> DINHEIRO</> :
-                                                                            <><Banknote size={14} color="#94a3b8" /> {item.billingType || 'OUTRO'}</>
+                                                            item.manualSettlement ? <><Banknote size={14} color="#10b981" /> {paymentMethodLabel(item).toUpperCase()}</> :
+                                                                item.billingType === 'CREDIT_CARD' ? <><CreditCard size={14} color="#3b82f6" /> CARTÃO</> :
+                                                                    item.billingType === 'PIX' ? <><QrCode size={14} color="#00bfa5" /> PIX</> :
+                                                                        item.billingType === 'BOLETO' ? <><FileText size={14} color="#f59e0b" /> BOLETO</> :
+                                                                            item.billingType === 'RECEIVED_IN_CASH' ? <><Banknote size={14} color="#10b981" /> DINHEIRO</> :
+                                                                                <><Banknote size={14} color="#94a3b8" /> {item.billingType || 'OUTRO'}</>
                                                         }
                                                     </>
                                                 ) : (

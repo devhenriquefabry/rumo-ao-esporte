@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ExternalLink, Send, Trash2, Calendar, Barcode, CreditCard, Pencil, Wallet, FileText, Loader2 } from 'lucide-react';
 import { PixPaymentBox } from './PixPaymentBox';
 import { generatePaymentReceiptPDF } from '../utils/receiptGenerator';
+import { paymentMethodLabel } from '../utils/manualSettlement';
 
 interface PaymentCardProps {
     payment: {
@@ -21,6 +22,7 @@ interface PaymentCardProps {
         externalReference?: string;
         paymentDate?: string | null;
         totalPaid?: number | null;
+        manualSettlement?: { forma: string; motivo: string; reciboNumero: string; criadoPorNome?: string; origem?: string };
     };
     isCurrentPayment?: boolean;
     isAdmin?: boolean;
@@ -77,7 +79,7 @@ export function PaymentCard({
     const getStatusLabel = (s: string) => {
         if (statusLabelOverride) return statusLabelOverride.toUpperCase();
         const n = s?.toLowerCase() || 'pendente';
-        if (['received', 'confirmed', 'received_in_cash'].includes(n)) return 'PAGO';
+        if (['received', 'confirmed', 'received_in_cash'].includes(n)) return p.manualSettlement ? `PAGO · ${paymentMethodLabel(p).toUpperCase()}` : 'PAGO';
         if (['overdue'].includes(n)) return 'ATRASADO';
         return 'PENDENTE';
     };
@@ -201,6 +203,19 @@ export function PaymentCard({
                                 MANUAL
                             </span>
                         )}
+                        {isAdmin && p.manualSettlement?.origem === 'REGISTRO_DIRETO' && (
+                            <span style={{
+                                fontSize: '0.65rem',
+                                background: '#ecfdf5',
+                                color: '#047857',
+                                padding: '2px 6px',
+                                borderRadius: '4px',
+                                fontWeight: '800',
+                                border: '1px solid #a7f3d0'
+                            }}>
+                                SEM BANCO
+                            </span>
+                        )}
                     </div>
                     <div style={{ fontSize: '0.8rem', color: '#888', marginTop: '4px' }}>
                         Vencimento: {dueDateFormatted}
@@ -219,6 +234,13 @@ export function PaymentCard({
                     {getStatusLabel(p.status)}
                 </div>
             </div>
+
+            {p.manualSettlement && (
+                <div style={{ fontSize: '0.72rem', color: '#64748b', margin: '-4px 0 8px', lineHeight: 1.4 }}>
+                    {p.manualSettlement.origem === 'REGISTRO_DIRETO' ? 'Registro no histórico' : 'Baixa manual'}: {p.manualSettlement.motivo}
+                    {p.manualSettlement.criadoPorNome ? ` · por ${p.manualSettlement.criadoPorNome}` : ''}
+                </div>
+            )}
 
             {/* Linha 2: Valores + Botão */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
@@ -396,7 +418,7 @@ export function PaymentCard({
                             {onReceiveInCash && (
                                 <button
                                     onClick={onReceiveInCash}
-                                    title="Receber em Dinheiro"
+                                    title="Dar baixa (recebido por fora)"
                                     style={{
                                         background: '#f0fdf4',
                                         color: '#16a34a',

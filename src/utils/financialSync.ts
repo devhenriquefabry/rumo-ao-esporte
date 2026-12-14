@@ -2,6 +2,8 @@
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { SyncService } from './SyncService';
+import { applySettlementsOverlay } from './manualSettlement';
+import { getSettlementsByStudent, getSettlementsForPayments } from './manualSettlementStore';
 import {
     DEFAULT_PAYMENT_PROVIDER_CONFIG,
     withPaymentProviderQuery,
@@ -219,7 +221,7 @@ export const syncStudentFinancialData = async (
 
         // 2. Filter by Student Name & Modality
         const seen = new Set();
-        const filteredPayments = [];
+        let filteredPayments: any[] = [];
         const normalizedStudentName = studentFullName.toUpperCase().trim();
         const studentFirstName = normalizedStudentName.split(' ')[0];
         const normalizedModality = (modality || '').toUpperCase().trim();
@@ -241,6 +243,20 @@ export const syncStudentFinancialData = async (
                 }
             }
         }
+
+        // Baixas manuais (recebido por fora do Cora): sobrepõe ao que o provedor devolveu.
+        // Se a leitura falhar, a sync aborta: regravar o cache sem as baixas as faria sumir.
+        // Inclui baixas de irmãos (mesmo CPF): cobranças MANUAL_ entram na sync de qualquer matrícula.
+        const ownSettlements = await getSettlementsByStudent(registrationId);
+        const ownIds = new Set(ownSettlements.map(s => s.paymentId));
+        const siblingSettlements = await getSettlementsForPayments(
+            filteredPayments.map(p => p.id).filter((pid: string) => !ownIds.has(pid))
+        );
+        filteredPayments = applySettlementsOverlay(
+            filteredPayments,
+            [...ownSettlements, ...siblingSettlements],
+            { reinjectStudentId: registrationId }
+        );
 
         // --- DEDUPLICATION LOGIC ---
         // Identifica faturas com mesmo vencimento e valor para remover duplicatas não pagas
@@ -266,16 +282,16 @@ export const syncStudentFinancialData = async (
                 let redundant: any[];
 
                 if (paid.length > 0) {
-                    // Mantemos a primeira paga e marcamos TODO o resto do grupo para exclusão (inclusive outras pagas se houver erro drástico, mas foco em tirar as duplicatas não pagas)
-                    survivor = paid[0];
-                    redundant = group.filter(p => p.id !== survivor.id && !['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'DONE'].includes(p.status));
+                    // Mantemos TODAS as pagas (ex.: mensalidade + taxa no mesmo dia/valor) e removemos apenas duplicatas não pagas
+                    finalPayments.push(...paid);
+                    redundant = group.filter(p => !['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'DONE'].includes(p.status));
                 } else {
                     // Nenhuma paga: mantemos a primeira do grupo e marcamos as outras para exclusão
                     survivor = group[0];
                     redundant = group.slice(1);
+                    finalPayments.push(survivor);
                 }
 
-                finalPayments.push(survivor);
                 toDeleteIds.push(...redundant.map(p => p.id));
             } else {
                 finalPayments.push(group[0]);
@@ -338,4 +354,28 @@ export const syncStudentFinancialData = async (
         console.error(`[FinancialSync] Erro sincronizando ${registrationId}:`, error);
         throw error;
     }
+};
+
+/**
+ * Recalcula o status e totais financeiros da matrícula usando apenas o cache local + baixas manuais,
+ * sem chamar o banco (ideal após registrar/editar/excluir um pagamento histórico sem boleto/Pix).
+ */
+export const refreshRegistrationStatusFromCache = async (registrationId: string) => {
+    const [cached, settlements] = await Promise.all([
+        SyncService.getCachedPayments(registrationId),
+        getSettlementsByStudent(registrationId),
+    ]);
+    const activeCached = (cached || []).filter((p: any) =>
+        p?.importedFromLegacySystem !== true && !String(p?.importBatch || '').startsWith('financeiro-legado-')
+    );
+    const merged = applySettlementsOverlay(activeCached, settlements, { reinjectStudentId: registrationId });
+    const statusData = calculateStatusFromPayments(merged);
+
+    const regRef = doc(db, 'rumo_ao_esporte_2026_registrations', registrationId);
+    await updateDoc(regRef, {
+        ...statusData,
+        lastDeepSync: new Date().toISOString(),
+    });
+
+    return { statusData, payments: merged };
 };

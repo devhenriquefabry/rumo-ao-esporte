@@ -7,8 +7,28 @@ import type { Plan } from '../../utils/planService';
 import { useDialog } from '../../context/CustomDialogContext';
 import { useLoading } from '../../components/LoadingService';
 import { SyncService } from '../../utils/SyncService';
-import { syncStudentFinancialData } from '../../utils/financialSync';
+import { syncStudentFinancialData, refreshRegistrationStatusFromCache } from '../../utils/financialSync';
 import { validateCPF } from '../../utils/cpfUtils';
+import {
+    deleteDirectPayment,
+    registerDirectPayment,
+    settlePayment,
+    StatusUnconfirmedError,
+    updateDirectPayment,
+    type RegisterDirectPaymentResult,
+    type SettleResult
+} from '../../utils/manualSettlementService';
+import {
+    createDirectPaymentDeps,
+    createDirectPaymentManageDeps,
+    createSettleDeps
+} from '../../utils/manualSettlementStore';
+import {
+    isDirectHistoricalPayment,
+    todayLocal,
+    type DirectPaymentInput,
+    type ManualSettlementInput
+} from '../../utils/manualSettlement';
 import {
     DEFAULT_PAYMENT_PROVIDER_CONFIG,
     getPaymentProviderConfig,
@@ -20,6 +40,8 @@ import {
 interface UseFinancialOperationsProps {
     workerUrl: string;
     setRegistrations: React.Dispatch<React.SetStateAction<StudentData[]>>;
+    /** Usuário logado (auditoria da baixa manual). */
+    operator?: { nome: string; email: string };
 }
 
 export type CarnetPricingMode = 'early' | 'standard' | 'custom';
@@ -31,7 +53,7 @@ export interface CarnetPricingChoice {
     endDate?: string;
 }
 
-export const useFinancialOperations = ({ workerUrl, setRegistrations }: UseFinancialOperationsProps) => {
+export const useFinancialOperations = ({ workerUrl, setRegistrations, operator }: UseFinancialOperationsProps) => {
     const { showAlert, showConfirm } = useDialog();
     const { setLoading: setLoadingOverlay } = useLoading();
 
@@ -344,6 +366,26 @@ export const useFinancialOperations = ({ workerUrl, setRegistrations }: UseFinan
     // --- Actions ---
 
     const handleDeletePayment = async (id: string, selectedRegistration: StudentData | null) => {
+        const target = paymentHistory.find(p => p.id === id);
+        if (isDirectHistoricalPayment(target || { id })) {
+            if (!window.confirm('Tem certeza que deseja excluir este registro de pagamento do histórico?\n\nNenhuma cobrança no banco será afetada.')) return;
+            setLoadingOverlay(true, 'Excluindo registro...');
+            try {
+                await deleteDirectPayment(createDirectPaymentManageDeps(), id);
+                if (selectedRegistration) {
+                    const { statusData, payments } = await refreshRegistrationStatusFromCache(selectedRegistration.id);
+                    setRegistrations(prev => prev.map(item => item.id === selectedRegistration.id ? { ...item, ...statusData } : item));
+                    setPaymentHistory(sortPayments(payments));
+                }
+                showAlert('Registro removido do histórico.', 'success');
+            } catch (e: any) {
+                showAlert(e.message || 'Erro ao excluir registro.', 'error');
+            } finally {
+                setLoadingOverlay(false);
+            }
+            return;
+        }
+
         if (!window.confirm('Tem certeza que deseja apagar esta cobrança?')) return;
         try {
             const res = await fetch(`${workerUrl}${workerPath(`/payments/${id}`)}`, { method: 'DELETE' });
@@ -431,6 +473,22 @@ export const useFinancialOperations = ({ workerUrl, setRegistrations }: UseFinan
             const val = parseFloat(rawValue);
 
             if (isNaN(val)) throw new Error('Valor inválido.');
+
+            if (isDirectHistoricalPayment(originalPayment || { id })) {
+                await updateDirectPayment(createDirectPaymentManageDeps(), id, {
+                    description: form.description,
+                    value: val,
+                    dueDate: form.dueDate || originalPayment?.dueDate || todayLocal()
+                });
+                if (reg) {
+                    const { statusData, payments } = await refreshRegistrationStatusFromCache(reg.id);
+                    setRegistrations(prev => prev.map(item => item.id === reg.id ? { ...item, ...statusData } : item));
+                    setPaymentHistory(sortPayments(payments));
+                }
+                showAlert('Registro histórico atualizado com sucesso!', 'success');
+                setEditingPayment(null);
+                return;
+            }
 
             // Check if this is a PAID payment (needs swap)
             const isPaid = originalPayment && ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH', 'DONE'].includes(originalPayment.status);
@@ -711,6 +769,69 @@ export const useFinancialOperations = ({ workerUrl, setRegistrations }: UseFinan
         }
     };
 
+    const handleManualSettlement = async (paymentObj: any, input: ManualSettlementInput, reg: StudentData | null): Promise<SettleResult | null> => {
+        if (!reg) return null;
+        setLoadingOverlay(true, 'Registrando baixa...');
+        try {
+            const settleArgs = {
+                payment: paymentObj,
+                input,
+                operator: operator ?? { nome: 'Administrador', email: '' },
+                studentId: reg.id,
+                today: todayLocal(),
+                nowIso: new Date().toISOString()
+            };
+            const deps = createSettleDeps(workerUrl, paymentConfig);
+            let result: SettleResult;
+            try {
+                result = await settlePayment(deps, settleArgs);
+            } catch (e) {
+                if (!(e instanceof StatusUnconfirmedError)) throw e;
+                setLoadingOverlay(false);
+                if (!window.confirm("Não foi possível consultar o banco para confirmar se esta cobrança já foi paga.\n\nSe o responsável já pagou o boleto, haverá pagamento em duplicidade.\n\nDar baixa mesmo assim?")) return null;
+                setLoadingOverlay(true, 'Registrando baixa...');
+                result = await settlePayment(deps, { ...settleArgs, allowUnconfirmedStatus: true });
+            }
+            // fetchHistory(forceRefresh) já faz a sincronização que reaplica a baixa.
+            await fetchHistory(reg, true);
+            return result;
+        } catch (error: any) {
+            console.error('Error registering manual settlement:', error);
+            showAlert(error.message || 'Erro ao registrar a baixa.', 'error');
+            return null;
+        } finally {
+            setLoadingOverlay(false);
+        }
+    };
+
+    const handleRegisterDirectPayment = async (input: DirectPaymentInput, reg: StudentData | null): Promise<RegisterDirectPaymentResult | null> => {
+        if (!reg) return null;
+        setLoadingOverlay(true, 'Gravando pagamento no histórico...');
+        try {
+            const result = await registerDirectPayment(createDirectPaymentDeps(), {
+                input,
+                target: {
+                    studentId: reg.id,
+                    studentName: reg.alunos?.[0]?.nome || reg.responsavel?.nome || '',
+                    modality: reg.modalidade || ''
+                },
+                operator: operator ?? { nome: 'Administrador', email: '' },
+                today: todayLocal(),
+                nowIso: new Date().toISOString()
+            });
+            const { statusData, payments } = await refreshRegistrationStatusFromCache(reg.id);
+            setRegistrations(prev => prev.map(item => item.id === reg.id ? { ...item, ...statusData } : item));
+            setPaymentHistory(sortPayments(payments));
+            return result;
+        } catch (error: any) {
+            console.error('Error registering direct payment:', error);
+            showAlert(error.message || 'Erro ao gravar pagamento no histórico.', 'error');
+            return null;
+        } finally {
+            setLoadingOverlay(false);
+        }
+    };
+
     return {
         paymentHistory,
         loadingHistory,
@@ -731,6 +852,8 @@ export const useFinancialOperations = ({ workerUrl, setRegistrations }: UseFinan
         handleMigrateStudent,
         handleCreateManualCharge,
         handleReceiveInCash,
+        handleManualSettlement,
+        handleRegisterDirectPayment,
         handleSmartSync,
         handleGlobalSync,
         isMigrating,

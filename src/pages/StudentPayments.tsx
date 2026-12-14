@@ -16,6 +16,7 @@ export default function StudentPayments() {
     const [loading, setLoading] = useState(true);
     const [loadingPayments, setLoadingPayments] = useState(false);
     const [showFuture, setShowFuture] = useState(false);
+    const [expandedPaidRegs, setExpandedPaidRegs] = useState<Record<string, boolean>>({});
 
     useEffect(() => {
         const unsubscribe = auth.onAuthStateChanged(async (user) => {
@@ -35,9 +36,7 @@ export default function StudentPayments() {
                         // atualiza o estado de forma assíncrona), entao fetchPayments rodaria
                         // com a lista vazia na primeira carga da pagina.
                         const firstWithCpf = regs.find(r => r.responsavel?.cpf);
-                        if (firstWithCpf?.responsavel?.cpf) {
-                            await fetchPayments(firstWithCpf.responsavel.cpf, regs);
-                        }
+                        await fetchPayments(firstWithCpf?.responsavel?.cpf || '', regs);
                     }
                 } catch (error) {
                     console.error("Error:", error);
@@ -147,6 +146,7 @@ export default function StudentPayments() {
                 // Filter payments for THIS student AND modality
                 const modalityNormalized = (registration.modalidade || '').toUpperCase();
                 const studentPayments = payments.filter(p => {
+                    if (p.studentId === registration.id && p.manualSettlement) return true;
                     const desc = (p.description || '').toUpperCase();
                     const nameMatch = desc.includes(studentFullName) || (studentFirstName.length > 2 && desc.includes(studentFirstName));
                     const modalityMatch = !modalityNormalized || desc.includes(`(${modalityNormalized})`) || desc.includes(modalityNormalized);
@@ -312,7 +312,7 @@ export default function StudentPayments() {
                                             Histórico de Pagas ({paidPayments.length})
                                         </div>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
-                                            {paidPayments.slice(0, 5).map((p: any) => (
+                                            {(expandedPaidRegs[registration.id] ? paidPayments : paidPayments.slice(0, 5)).map((p: any) => (
                                                 <PaymentCard
                                                     key={p.id}
                                                     payment={p}
@@ -322,6 +322,28 @@ export default function StudentPayments() {
                                                     responsiblePhone={registration.responsavel?.telefonePrincipal}
                                                 />
                                             ))}
+                                            {paidPayments.length > 5 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setExpandedPaidRegs(prev => ({ ...prev, [registration.id]: !prev[registration.id] }))}
+                                                    style={{
+                                                        alignSelf: 'center',
+                                                        marginTop: '4px',
+                                                        background: '#f0fdf4',
+                                                        color: '#15803d',
+                                                        border: '1px solid #bbf7d0',
+                                                        borderRadius: '8px',
+                                                        padding: '8px 14px',
+                                                        fontSize: '0.78rem',
+                                                        fontWeight: 700,
+                                                        cursor: 'pointer'
+                                                    }}
+                                                >
+                                                    {expandedPaidRegs[registration.id]
+                                                        ? 'Mostrar menos'
+                                                        : `Ver todo o histórico (${paidPayments.length})`}
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
                                 )}

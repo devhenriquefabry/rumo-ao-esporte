@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { paymentMethodLabel } from './manualSettlement';
 
 const ASSOCIACAO = {
     nome: 'Associação Rumo ao Esporte e ao Lazer - REAL',
@@ -108,6 +109,7 @@ interface ReceiptPayment {
     externalReference?: string;
     paymentDate?: string | null;
     totalPaid?: number | null;
+    manualSettlement?: { forma: string; motivo: string; reciboNumero: string };
 }
 
 export async function generatePaymentReceiptPDF(payment: ReceiptPayment, responsibleName?: string) {
@@ -151,7 +153,7 @@ export async function generatePaymentReceiptPDF(payment: ReceiptPayment, respons
     docPDF.setFont('helvetica', 'normal');
     docPDF.setFontSize(9);
     docPDF.setTextColor(120, 120, 120);
-    docPDF.text(`Nº ${payment.externalReference || payment.id}`, pageWidth / 2, y, { align: 'center' });
+    docPDF.text(`Nº ${payment.manualSettlement?.reciboNumero || payment.externalReference || payment.id}`, pageWidth / 2, y, { align: 'center' });
     y += 14;
 
     const alunoNome = extractStudentName(payment.description);
@@ -167,7 +169,7 @@ export async function generatePaymentReceiptPDF(payment: ReceiptPayment, respons
 
     const fields: [string, string][] = [
         ['Valor pago', valorFormatado],
-        ['Forma de pagamento', payment.billingType === 'BOLETO' ? 'Boleto' : payment.billingType === 'PIX' ? 'Pix' : payment.status === 'RECEIVED_IN_CASH' ? 'Dinheiro' : '-'],
+        ['Forma de pagamento', paymentMethodLabel(payment)],
         ['Data de vencimento', formatDateBR(payment.dueDate)],
         ['Data do pagamento', formatDateBR(payment.paymentDate) !== '-' ? formatDateBR(payment.paymentDate) : 'Confirmado no sistema'],
         ['Status', 'PAGO'],
@@ -183,6 +185,17 @@ export async function generatePaymentReceiptPDF(payment: ReceiptPayment, respons
         docPDF.text(value, margin + 55, y);
         y += 7;
     });
+
+    if (payment.manualSettlement?.motivo) {
+        docPDF.setFont('helvetica', 'bold');
+        docPDF.setTextColor(60, 60, 60);
+        docPDF.text('Motivo:', margin, y);
+        docPDF.setFont('helvetica', 'normal');
+        docPDF.setTextColor(20, 20, 20);
+        const motivoLines = docPDF.splitTextToSize(payment.manualSettlement.motivo, pageWidth - margin * 2 - 55);
+        docPDF.text(motivoLines, margin + 55, y);
+        y += motivoLines.length * 5 + 2;
+    }
 
     y += 10;
     const assinatura = await loadImageAsDataUrl(ASSOCIACAO.assinatura);
