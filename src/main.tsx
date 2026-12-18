@@ -2,6 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { initNativeApp } from './native/initNativeApp'
+
+initNativeApp()
 
 if (
   localStorage.getItem('rae_admin_keep_signed_in') === 'false'

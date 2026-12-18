@@ -1,0 +1,170 @@
+/* Páginas públicas exigidas pelas lojas: política de privacidade e exclusão de conta. */
+.rae-legal {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #17428f 0, #17428f 180px, #f4f8fc 180px);
+    padding: 24px 16px 48px;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: #1f2a3d;
+}
+
+.rae-legal__card {
+    max-width: 760px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 18px 40px rgba(23, 66, 143, 0.14);
+    padding: 28px 24px;
+}
+
+.rae-legal__topo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.rae-legal__topo img {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+}
+
+.rae-legal h1 {
+    margin: 0;
+    font-size: 1.45rem;
+    color: #17428f;
+    line-height: 1.2;
+}
+
+.rae-legal__sub {
+    margin: 4px 0 0;
+    color: #5b6b85;
+    font-size: 0.9rem;
+}
+
+.rae-legal h2 {
+    font-size: 1.05rem;
+    color: #17428f;
+    margin: 26px 0 8px;
+}
+
+.rae-legal p,
+.rae-legal li {
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+.rae-legal ul {
+    padding-left: 20px;
+    margin: 8px 0;
+}
+
+.rae-legal a {
+    color: #17428f;
+    font-weight: 700;
+}
+
+.rae-legal__voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: #17428f;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 0;
+    margin-bottom: 14px;
+    cursor: pointer;
+}
+
+.rae-legal__aviso {
+    background: #fff7e6;
+    border: 1px solid #f5d28a;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 16px 0;
+}
+
+.rae-legal__sucesso {
+    background: #eafaf0;
+    border: 1px solid #9fdcb4;
+    border-radius: 12px;
+    padding: 16px;
+    line-height: 1.55;
+}
+
+.rae-legal form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.rae-legal label {
+    display: block;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: #17428f;
+    margin-bottom: 6px;
+}
+
+.rae-legal input,
+.rae-legal textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1.5px solid #d5deec;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: #fbfcfe;
+}
+
+.rae-legal input:focus,
+.rae-legal textarea:focus {
+    outline: none;
+    border-color: #17428f;
+    box-shadow: 0 0 0 3px rgba(23, 66, 143, 0.12);
+}
+
+.rae-legal__check {
+    display: flex !important;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: 600 !important;
+    color: #1f2a3d !important;
+    line-height: 1.45;
+}
+
+.rae-legal__check input {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.rae-legal__botao {
+    border: none;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #c62828, #e53935);
+    box-shadow: 0 10px 22px rgba(198, 40, 40, 0.25);
+    cursor: pointer;
+}
+
+.rae-legal__botao:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.rae-legal__botao--secundario {
+    background: linear-gradient(135deg, #17428f, #2a5cb8);
+    box-shadow: 0 10px 22px rgba(23, 66, 143, 0.22);
+}

@@ -1,3 +1,4 @@
+import { getPublicOrigin } from '../native/plataforma';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { collection, getDocs, query, orderBy, doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
@@ -192,7 +193,7 @@ export default function AdminTurmaDetails() {
     };
 
     const copyAttendanceLink = () => {
-        const link = `${window.location.origin}/chamada-v2/${id}`;
+        const link = `${getPublicOrigin()}/chamada-v2/${id}`;
         navigator.clipboard.writeText(link);
         setLinkCopied(true);
         showAlert("Link da chamada copiado para a área de transferência!", "success");

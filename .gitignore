@@ -56,3 +56,10 @@ temp_cfg.json
 *.sln
 *.sw?
 .superpowers/
+
+# App das lojas (Capacitor)
+dist-mobile/
+# Chaves de assinatura do Android: NUNCA vão para o Git
+*.jks
+*.keystore
+android/keystore.properties

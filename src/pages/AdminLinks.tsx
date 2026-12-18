@@ -1,3 +1,4 @@
+import { getPublicOrigin } from '../native/plataforma';
 import { useState, useEffect } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -11,7 +12,7 @@ export default function AdminLinks() {
     const [counts, setCounts] = useState<Record<string, number>>({});
     const [turmas, setTurmas] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const domain = window.location.origin;
+    const domain = getPublicOrigin();
 
     useEffect(() => {
         const fetchData = async () => {

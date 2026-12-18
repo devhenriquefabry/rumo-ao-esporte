@@ -1,8 +1,15 @@
 import { initializeApp } from 'firebase/app';
 import { getAnalytics, isSupported } from 'firebase/analytics';
-import { getAuth, connectAuthEmulator } from 'firebase/auth';
+import {
+    getAuth,
+    initializeAuth,
+    connectAuthEmulator,
+    indexedDBLocalPersistence,
+    browserLocalPersistence,
+} from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
+import { IS_NATIVE_APP } from './native/plataforma';
 
 const firebaseConfig = {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyB5p94AGRA75Y8KsdAs1lgi4bmO_hcwcpM",
@@ -15,8 +22,19 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-export const analytics = isSupported().then((supported) => supported ? getAnalytics(app) : null);
-export const auth = getAuth(app);
+// No app das lojas o Analytics fica desligado (não há rastreamento a declarar na
+// Google Play/App Store).
+export const analytics = IS_NATIVE_APP
+    ? Promise.resolve(null)
+    : isSupported().then((supported) => supported ? getAnalytics(app) : null);
+
+// Dentro do WebView do app (principalmente no iOS), getAuth() tenta carregar o
+// iframe de login por popup/redirect do authDomain e o onAuthStateChanged pode
+// nunca responder. O sistema só usa e-mail e senha, então no app o Auth é
+// iniciado sem esse resolvedor.
+export const auth = IS_NATIVE_APP
+    ? initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
+    : getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 

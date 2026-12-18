@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RefreshCw, Sparkles } from 'lucide-react';
+import { IS_NATIVE_APP } from '../native/plataforma';
 import './NewVersionPrompt.css';
 
 const UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000;
@@ -14,7 +15,8 @@ export default function NewVersionPrompt() {
     const [reloading, setReloading] = useState(false);
 
     useEffect(() => {
-        if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+        // No app das lojas o código vem no pacote; atualização é pela loja.
+        if (!import.meta.env.PROD || IS_NATIVE_APP || !('serviceWorker' in navigator)) return;
 
         let registration: ServiceWorkerRegistration | undefined;
         let cancelled = false;

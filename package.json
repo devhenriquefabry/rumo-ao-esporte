@@ -13,9 +13,19 @@
     "preview": "vite preview",
     "eventos:local": "npx -y firebase-tools@15.35.0 emulators:exec --project rumo-ao-esporte --only firestore,auth \"node scripts/eventos-local/seed.mjs && vite --mode emulador\"",
     "test:financeiro": "esbuild tests/financeiro/baixa-manual.test.ts --bundle --platform=node --format=esm --log-level=warning | node --input-type=module && esbuild tests/financeiro/sync-seguro.test.ts --bundle --platform=node --format=esm --log-level=warning | node --input-type=module && node tests/financeiro/reconcile-cora.test.mjs",
-    "test:financeiro:emulador": "npx -y firebase-tools@15.35.0 emulators:exec --project rumo-ao-esporte --only firestore \"npx esbuild tests/financeiro/baixa-manual-emulador.test.ts --bundle --packages=external --platform=node --format=esm --log-level=warning | node --input-type=module\""
+    "test:financeiro:emulador": "npx -y firebase-tools@15.35.0 emulators:exec --project rumo-ao-esporte --only firestore \"npx esbuild tests/financeiro/baixa-manual-emulador.test.ts --bundle --packages=external --platform=node --format=esm --log-level=warning | node --input-type=module\"",
+    "build:mobile": "node scripts/build-mobile.mjs",
+    "android:open": "npx cap open android",
+    "ios:open": "npx cap open ios"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/app-launcher": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/share": "^9.0.2",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -37,6 +47,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@eslint/js": "^9.39.1",
     "@firebase/rules-unit-testing": "^5.0.1",
     "@types/file-saver": "^2.0.7",

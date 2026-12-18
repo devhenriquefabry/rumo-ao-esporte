@@ -1,3 +1,4 @@
+import { getPublicOrigin } from '../../native/plataforma';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Pencil, ExternalLink, FileText, Users, CreditCard, FileCheck2, Swords, ListOrdered, LayoutDashboard, Medal, Copy } from 'lucide-react';
@@ -92,7 +93,7 @@ export default function AdminEventoDetalhe() {
             : [{ id: 'jogos' as Aba, label: 'Jogos e súmulas', icone: Swords, cont: jogos.length }, { id: 'classificacao' as Aba, label: 'Classificação', icone: ListOrdered }]),
     ];
 
-    const linkPublico = `${window.location.origin}/eventos/${evento.id}`;
+    const linkPublico = `${getPublicOrigin()}/eventos/${evento.id}`;
 
     return (
         <PageContainer>

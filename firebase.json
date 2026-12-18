@@ -82,6 +82,14 @@
         ],
         "rewrites": [
             {
+                "source": "/excluir-conta",
+                "destination": "/app.html"
+            },
+            {
+                "source": "/privacidade",
+                "destination": "/app.html"
+            },
+            {
                 "source": "/inscricao",
                 "destination": "/app.html"
             },

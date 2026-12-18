@@ -41,7 +41,8 @@ export const ADMIN_MENU_ITEMS: MenuItem[] = [
             { to: '/admin/dashboard', label: 'Alunos Cadastrados' },
             { to: '/admin/cadastros/pendentes', label: 'Pendentes de Aprovação' }, // Badge logic handled in component
             { to: '/admin/cadastros/novo', label: 'Novo Cadastro' },
-            { to: '/admin/cadastros/desativados', label: 'Alunos Desativados' }
+            { to: '/admin/cadastros/desativados', label: 'Alunos Desativados' },
+            { to: '/admin/solicitacoes-exclusao', label: 'Pedidos de Exclusão' }
         ]
     },
     {

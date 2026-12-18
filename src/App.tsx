@@ -34,6 +34,7 @@ import { CustomDialogProvider } from './context/CustomDialogContext';
 import MaintenanceGuard from './components/MaintenanceGuard';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
 import NewVersionPrompt from './components/NewVersionPrompt';
+import { IS_NATIVE_APP } from './native/plataforma';
 import './App.css';
 
 // Student Portal Imports
@@ -102,6 +103,9 @@ import AdminEventoForm from './pages/AdminEventos/AdminEventoForm';
 import AdminEventoDetalhe from './pages/AdminEventos/AdminEventoDetalhe';
 import AdminSumulaDigital from './pages/AdminEventos/AdminSumulaDigital';
 import AdminSite from './pages/AdminSite';
+import AdminSolicitacoesExclusao from './pages/AdminSolicitacoesExclusao';
+import PoliticaPrivacidade from './pages/PoliticaPrivacidade';
+import ExcluirConta from './pages/ExcluirConta';
 
 function App() {
   return (
@@ -115,8 +119,11 @@ function App() {
                 direto pelo Firebase Hosting. O formulário público de inscrição mora em
                 /inscricao. Se o app React chegar a abrir em "/" (ex.: dev local ou cache
                 antigo), cai no formulário, que era o comportamento anterior. */}
-            <Route path="/" element={<Navigate to="/inscricao" replace />} />
+            <Route path="/" element={<Navigate to={IS_NATIVE_APP ? "/aluno/login" : "/inscricao"} replace />} />
             <Route path="/inscricao" element={<PublicForm />} />
+            {/* Exigidas pela Google Play e App Store (links informados nas lojas) */}
+            <Route path="/privacidade" element={<PoliticaPrivacidade />} />
+            <Route path="/excluir-conta" element={<ExcluirConta />} />
             <Route path="/solicitar-sistema-escola" element={<SchoolSystemRequestForm />} />
             <Route path="/solicitacoes-sistema-escola" element={<SchoolSystemRequestsView />} />
             <Route path="/chamada/:modalidadeId/:turmaId" element={<ChamadaTurma />} />
@@ -222,6 +229,7 @@ function App() {
               <Route path="mensagens/configuracoes" element={<AdminMensagensConfig />} />
               <Route path="mensagens-evolution" element={<AdminEvolutionMessages />} />
               <Route path="site" element={<AdminSite />} />
+              <Route path="solicitacoes-exclusao" element={<AdminSolicitacoesExclusao />} />
               <Route index element={<Navigate to="dashboard" replace />} />
             </Route>
 

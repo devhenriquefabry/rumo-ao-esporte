@@ -1,0 +1,93 @@
+name: App Android (Google Play)
+
+# Gera o arquivo .aab para enviar à Google Play.
+# Rode em: GitHub > Actions > "App Android (Google Play)" > Run workflow.
+# O arquivo sai em "Artifacts" no fim da execução.
+#
+# Para sair ASSINADO (pronto para a Play), cadastre em
+# Settings > Secrets and variables > Actions:
+#   ANDROID_KEYSTORE_BASE64   (o arquivo upload-key.jks em base64)
+#   ANDROID_KEYSTORE_PASSWORD
+#   ANDROID_KEY_ALIAS
+#   ANDROID_KEY_PASSWORD
+# Sem esses secrets o build roda igual, mas o .aab sai sem assinatura (serve só
+# para conferir se o projeto compila). Veja docs/app-lojas/PUBLICAR-APP.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'versionCode (número inteiro; aumente a cada envio: 1, 2, 3...)'
+        required: true
+        default: '1'
+      version_name:
+        description: 'Versão exibida na loja (ex.: 1.0.0)'
+        required: true
+        default: '1.0.0'
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Configuração do app (.env)
+        run: cp .env.example .env
+
+      - name: Build do sistema + sync Android
+        run: npm run build:mobile android
+
+      - name: Versão do app
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.event.inputs.version_code }}/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]+\"/versionName \"${{ github.event.inputs.version_name }}\"/" android/app/build.gradle
+          grep -nE "versionCode|versionName" android/app/build.gradle
+
+      - name: Chave de upload (se cadastrada)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Sem ANDROID_KEYSTORE_BASE64: o .aab vai sair SEM assinatura (não serve para a Google Play)."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/upload-key.jks
+          {
+            echo "storeFile=upload-key.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/keystore.properties
+
+      - name: Gerar .aab
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rumo-ao-esporte-${{ github.event.inputs.version_name }}-${{ github.event.inputs.version_code }}
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+
+      - name: Apagar chave
+        if: always()
+        run: rm -f android/upload-key.jks android/keystore.properties

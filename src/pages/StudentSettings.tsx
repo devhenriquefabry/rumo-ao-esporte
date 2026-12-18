@@ -2,9 +2,20 @@ import { useState } from 'react';
 import { updatePassword } from 'firebase/auth';
 import { auth } from '../firebase';
 import { useDialog } from '../context/CustomDialogContext';
-import { Lock, Save } from 'lucide-react';
+import { Lock, Save, ShieldCheck, Trash2, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import PageContainer from '../components/PageContainer';
 import PageTitle from '../components/PageTitle';
+
+const linhaConta: React.CSSProperties = {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: '18px 25px',
+    color: '#17428f',
+    fontWeight: 700,
+    textDecoration: 'none',
+};
 
 export default function StudentSettings() {
     const [newPassword, setNewPassword] = useState('');
@@ -113,6 +124,23 @@ export default function StudentSettings() {
                         </div>
                     </form>
                 </div>
+            </div>
+
+            <div className="native-card animate-scale-in" style={{ padding: '0', overflow: 'hidden', maxWidth: '600px', margin: '20px auto 0' }}>
+                <div style={{ padding: '20px 25px', background: '#f5f7fa', borderBottom: '1px solid #eee' }}>
+                    <h3 style={{ margin: 0, color: '#17428f', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <ShieldCheck size={20} />
+                        Privacidade e conta
+                    </h3>
+                </div>
+                <Link to="/privacidade" style={linhaConta}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><ShieldCheck size={18} /> Política de privacidade</span>
+                    <ChevronRight size={18} />
+                </Link>
+                <Link to="/excluir-conta" style={{ ...linhaConta, color: '#c62828', borderTop: '1px solid #eee' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><Trash2 size={18} /> Excluir minha conta</span>
+                    <ChevronRight size={18} />
+                </Link>
             </div>
         </PageContainer>
     );

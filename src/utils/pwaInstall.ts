@@ -1,3 +1,5 @@
+import { IS_NATIVE_APP } from '../native/plataforma';
+
 export const OPEN_PWA_INSTALL_EVENT = 'rae:open-install';
 export const PWA_PROMPT_READY_EVENT = 'rae:install-prompt-ready';
 
@@ -60,6 +62,8 @@ export const getPlatformInfo = (): PlatformInfo => {
 
 export const isRunningAsInstalledApp = () => {
     if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+    // App das lojas (Google Play/App Store): já está instalado, nunca oferecer o PWA.
+    if (IS_NATIVE_APP) return true;
 
     const navigatorWithStandalone = navigator as Navigator & { standalone?: boolean };
     const standaloneModes = ['standalone', 'minimal-ui', 'fullscreen', 'window-controls-overlay'];

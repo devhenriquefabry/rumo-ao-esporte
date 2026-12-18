@@ -1,3 +1,4 @@
+import { getPublicOrigin } from '../../native/plataforma';
 import { useState } from 'react';
 import { Eye, EyeOff, Copy, Key, Edit2, X, Check, Loader, MessageCircle, Users } from 'lucide-react';
 import { useDialog } from '../../context/CustomDialogContext';
@@ -123,7 +124,7 @@ export default function StudentCredentialsSection({
         const firstName = data.responsavel?.nome?.split(' ')[0] || 'Responsável';
         const fullName = data.responsavel?.nome || 'Responsável';
         const password = currentPassword;
-        const loginUrl = `${window.location.origin}/aluno/login`;
+        const loginUrl = `${getPublicOrigin()}/aluno/login`;
 
         // E-mails internos (gerados automaticamente para quem não tem e-mail real)
         // não devem ser exibidos ao responsável, já que o login é feito pelo nome.
