@@ -19,9 +19,6 @@ on:
         description: 'Versão exibida na loja (ex.: 1.0.0)'
         required: true
         default: '1.0.0'
-  push:
-    branches: [claude/sleepy-volta-1vxj8a]
-    paths: ['.github/workflows/ios-app.yml', 'ios/**']
 
 permissions:
   contents: read
@@ -32,7 +29,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 60
     env:
-      VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
+      VERSION_NAME: ${{ github.event.inputs.version_name }}
       # Número do build: aumenta sozinho a cada execução, como a Apple exige.
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
@@ -70,7 +67,6 @@ jobs:
             | grep -E "CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|DTXcode|UIDeviceFamily"
 
       - name: Assinar e enviar para o App Store Connect
-        if: github.event_name == 'workflow_dispatch'
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
