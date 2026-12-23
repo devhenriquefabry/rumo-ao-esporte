@@ -80,9 +80,16 @@ Anote a senha e o alias (`upload`). Se perder a chave, dá para pedir a troca no
 
 ### iOS
 
-Gerar e enviar o app de iPhone exige **Xcode (Mac)**. Quando a conta Apple Developer estiver aprovada,
-falta configurar a assinatura (certificado + perfil) e um workflow com máquina macOS no GitHub Actions
-para enviar ao TestFlight. Para testar num Mac: `npm run build:mobile ios` e `npm run ios:open`.
+Não precisa de Mac: o workflow **App iPhone (App Store)** compila, assina e envia ao App Store Connect (TestFlight).
+
+1. Com a conta Apple Developer ativa, registre o identificador `br.com.rumoaoesporte.app` e crie o app no App Store Connect.
+2. App Store Connect > Usuários e acesso > Integrações > API do App Store Connect: crie uma chave com função **Admin**
+   (o arquivo `.p8` só baixa uma vez; guarde junto com a chave do Android e nunca coloque no Git).
+3. Cadastre no GitHub os secrets `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` e `ASC_KEY_P8_BASE64`.
+4. Actions > **App iPhone (App Store)** > Run workflow. O número do build aumenta sozinho.
+
+Sem os secrets o workflow só confere se o projeto compila. O app é só para iPhone (no iPad roda em modo de compatibilidade),
+o que dispensa capturas de tela de iPad.
 
 ## Respostas para o Play Console
 

@@ -1,0 +1,110 @@
+name: App iPhone (App Store)
+
+# Gera o app de iPhone e envia para o App Store Connect (TestFlight), sem Mac.
+# Rode em: GitHub > Actions > "App iPhone (App Store)" > Run workflow.
+#
+# Para ENVIAR à Apple, cadastre em Settings > Secrets and variables > Actions:
+#   APPLE_TEAM_ID      (developer.apple.com > Account > Membership details)
+#   ASC_KEY_ID         (ID da chave da API do App Store Connect, função Admin)
+#   ASC_ISSUER_ID      (Issuer ID, na mesma tela da chave)
+#   ASC_KEY_P8_BASE64  (o arquivo AuthKey_XXXX.p8 em base64)
+# Sem esses secrets o build só confere se o projeto compila; nada é enviado.
+# Certificado e perfil são criados pela própria Apple (assinatura na nuvem).
+# Veja docs/app-lojas/PUBLICAR-APP.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Versão exibida na loja (ex.: 1.0.0)'
+        required: true
+        default: '1.0.0'
+  push:
+    branches: [claude/sleepy-volta-1vxj8a]
+    paths: ['.github/workflows/ios-app.yml', 'ios/**']
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    # O Capacitor 9 exige Xcode 27.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
+      # Número do build: aumenta sozinho a cada execução, como a Apple exige.
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Configuração do app (.env)
+        run: cp .env.example .env
+
+      - name: Build do sistema + sync iOS
+        run: npm run build:mobile ios
+
+      # Sem assinatura aqui: ela é feita no envio, já com o certificado de
+      # distribuição. Assim não é preciso registrar nenhum iPhone na conta.
+      - name: Compilar o app
+        run: |
+          xcodebuild -version
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            MARKETING_VERSION="$VERSION_NAME" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO
+          plutil -p "$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app/Info.plist" \
+            | grep -E "CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion|DTXcode|UIDeviceFamily"
+
+      - name: Assinar e enviar para o App Store Connect
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          if [ -z "$ASC_KEY_P8_BASE64" ]; then
+            echo "::warning::Sem os secrets da Apple: o app compilou, mas NÃO foi enviado."
+            exit 0
+          fi
+          for nome in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID; do
+            if [ -z "${!nome}" ]; then echo "::error::Falta cadastrar o secret $nome."; exit 1; fi
+          done
+
+          CHAVE="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$ASC_KEY_P8_BASE64" | base64 -D > "$CHAVE"
+
+          OPCOES="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$OPCOES"
+          plutil -insert method -string app-store-connect "$OPCOES"
+          plutil -insert destination -string upload "$OPCOES"
+          plutil -insert signingStyle -string automatic "$OPCOES"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$OPCOES"
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$OPCOES"
+
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$OPCOES" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$CHAVE" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: Apagar chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"

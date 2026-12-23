@@ -61,5 +61,6 @@ temp_cfg.json
 dist-mobile/
 # Chaves de assinatura do Android: NUNCA vão para o Git
 *.jks
+*.p8
 *.keystore
 android/keystore.properties
