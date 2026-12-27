@@ -1,3 +1,4 @@
+import { IS_NATIVE_APP } from '../../native/plataforma';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { saveAs } from 'file-saver';
@@ -100,6 +101,11 @@ export function RegulamentoCard({ regulamento, nomeEvento, historico, aviso, com
     const imprimir = async () => {
         setOcupado('imprimir');
         try {
+            if (IS_NATIVE_APP) {
+                // No app o PDF abre na folha de compartilhar, que tem a opção Imprimir.
+                saveAs(await baixarBlob(regulamento.url), nomeArquivo);
+                return;
+            }
             const blobUrl = URL.createObjectURL(await baixarBlob(regulamento.url));
             const frame = document.createElement('iframe');
             frame.style.position = 'fixed';

@@ -120,8 +120,7 @@ export default function PoliticaPrivacidade() {
 
                 <h2>9. Exclusão da conta</h2>
                 <p>
-                    Você pode pedir a exclusão da sua conta e dos seus dados pelo próprio aplicativo (Menu → Trocar Senha /
-                    Configurações → Excluir minha conta) ou pela página{' '}
+                    Você pode pedir a exclusão da sua conta e dos seus dados pelo próprio aplicativo (Menu → Excluir Conta) ou pela página{' '}
                     <Link to="/excluir-conta">rumoaoesporte.com.br/excluir-conta</Link>.
                 </p>
 

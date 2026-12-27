@@ -31,7 +31,9 @@ import {
     Store,
     Download,
     FileSignature,
-    CreditCard
+    CreditCard,
+    ShieldCheck,
+    Trash2
 } from 'lucide-react';
 
 const MAIN_ADMIN_EMAIL = ((import.meta.env.VITE_MAIN_ADMIN_EMAIL as string) || 'rumoaoesporte@admin.com').trim().toLowerCase();
@@ -753,6 +755,8 @@ export default function StudentLayout() {
                             {storeEnabled && <MenuGridItem icon={Store} label="Loja" link="/aluno/loja" />}
                             <MenuGridItem icon={Lock} label="Trocar Senha" link="/aluno/configuracoes" />
                             <MenuGridItem icon={Clock} label="Horários" link="/aluno/horarios" />
+                            <MenuGridItem icon={ShieldCheck} label="Privacidade" link="/privacidade" />
+                            <MenuGridItem icon={Trash2} label="Excluir Conta" link="/excluir-conta" />
                             {!isInstalledApp && (
                                 <MenuGridItem
                                     icon={Download}

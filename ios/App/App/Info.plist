@@ -47,7 +47,9 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
-	<true/>
+	<false/>
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
 	<key>NSCameraUsageDescription</key>
 	<string>A câmera é usada para ler o QR Code da carteirinha na portaria e para tirar a foto do aluno.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

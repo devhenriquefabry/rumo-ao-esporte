@@ -1,3 +1,4 @@
+import { registerPlugin } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { AppLauncher } from '@capacitor/app-launcher';
 import { IS_NATIVE_APP, NATIVE_PLATFORM } from './plataforma';
@@ -14,6 +15,9 @@ import { compartilharUrl } from './arquivos';
  */
 
 const TELAS_RAIZ = new Set(['/', '/aluno/login', '/aluno/dashboard', '/professor/turmas', '/admin/dashboard', '/admin/login']);
+
+// Plugin nosso, dentro de ios/ (CapacitorView.swift) e android/ (ImpressaoPlugin.java).
+const Impressao = registerPlugin<{ imprimir(opcoes: { titulo: string }): Promise<void> }>('Impressao');
 
 let iniciado = false;
 
@@ -139,6 +143,14 @@ const interceptarLinksEDownloads = () => {
     }) as typeof window.open;
 };
 
+/** O WebView ignora window.print(); usa a impressão do celular. */
+const configurarImpressao = () => {
+    window.print = () => {
+        Impressao.imprimir({ titulo: document.title || 'Rumo ao Esporte' })
+            .catch((erro) => console.error('[App] Falha ao imprimir.', erro));
+    };
+};
+
 const configurarBotaoVoltar = () => {
     if (NATIVE_PLATFORM !== 'android') return;
     App.addListener('backButton', ({ canGoBack }) => {
@@ -164,5 +176,6 @@ export function initNativeApp() {
     }
 
     interceptarLinksEDownloads();
+    configurarImpressao();
     configurarBotaoVoltar();
 }

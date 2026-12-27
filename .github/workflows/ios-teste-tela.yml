@@ -1,0 +1,41 @@
+name: Teste de tela iPhone (temporario)
+on:
+  push:
+    branches: [claude/sleepy-volta-1vxj8a]
+    paths: ['.github/workflows/ios-teste-tela.yml']
+permissions:
+  contents: read
+jobs:
+  tela:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && cp .env.example .env && npm run build:mobile ios
+      - name: Telas
+        run: |
+          set -x
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][0])")
+          xcrun simctl boot $UDID; xcrun simctl bootstatus $UDID -b
+          mkdir -p telas
+          IDX=ios/App/App/public/index.html; cp $IDX base.html
+          tela() {
+            python3 - "$2" <<'PY'
+          import sys
+          s=open('base.html').read()
+          open('ios/App/App/public/index.html','w').write(s.replace('</body>','<script>'+sys.argv[1]+'</script></body>'))
+          PY
+            xcodebuild build -quiet -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$UDID" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO
+            xcrun simctl terminate $UDID br.com.rumoaoesporte.app || true
+            xcrun simctl install $UDID dd/Build/Products/Debug-iphonesimulator/App.app
+            xcrun simctl launch $UDID br.com.rumoaoesporte.app; sleep 25
+            xcrun simctl io $UDID screenshot telas/$1.png
+          }
+          tela login ""
+          tela privacidade "if(location.pathname!=='/privacidade')location.replace('/privacidade')"
+          tela impressao "if(location.pathname!=='/privacidade')location.replace('/privacidade');else setTimeout(function(){window.print()},8000)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: telas, path: telas }
