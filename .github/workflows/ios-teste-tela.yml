@@ -6,6 +6,15 @@ on:
 permissions:
   contents: read
 jobs:
+  compila:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && cp .env.example .env && npm run build:mobile ios
+      - run: xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath a.xcarchive CODE_SIGNING_ALLOWED=NO 2>&1 | grep -aE "error:|warning: .*App/App|ARCHIVE"
   tela:
     runs-on: xcode-27
     timeout-minutes: 35
@@ -14,6 +23,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci && cp .env.example .env && npm run build:mobile ios
+      - name: Compilar
+        timeout-minutes: 10
+        run: |
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 > build.log 2>&1 || { grep -a error: build.log; exit 1; }
       - name: Ligar simulador
         timeout-minutes: 8
         run: |
@@ -21,11 +34,7 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][0])")
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
-          (xcrun simctl bootstatus "$UDID" -b > boot.log 2>&1 &)
-      - name: Compilar
-        timeout-minutes: 10
-        run: |
-          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 | tail -5
+          perl -e 'alarm 400; exec @ARGV' xcrun simctl bootstatus "$UDID" -b 2>&1 | tail -5 | tee boot.log
       - name: Telas
         timeout-minutes: 10
         run: |
@@ -48,4 +57,4 @@ jobs:
           ls -la telas
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: telas, path: "telas\nboot.log" }
+        with: { name: telas, path: "telas\nboot.log\nbuild.log" }

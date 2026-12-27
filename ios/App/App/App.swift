@@ -1,6 +1,10 @@
 import SwiftUI
 import Capacitor
 
+// Mesmas cores do cabeçalho do sistema (#17428f -> #09245c).
+private let azulInicio = Color(red: 0.090, green: 0.259, blue: 0.561)
+private let azulFim = Color(red: 0.035, green: 0.141, blue: 0.361)
+
 @main
 struct CapacitorApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
@@ -13,15 +17,8 @@ struct CapacitorApp: App {
                 .ignoresSafeArea(.container, edges: [.horizontal, .bottom])
                 .ignoresSafeArea(.keyboard)
                 .background(
-                    LinearGradient(
-                        colors: [
-                            Color(red: 23 / 255, green: 66 / 255, blue: 143 / 255),
-                            Color(red: 9 / 255, green: 36 / 255, blue: 92 / 255)
-                        ],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                    .ignoresSafeArea()
+                    LinearGradient(colors: [azulInicio, azulFim], startPoint: .leading, endPoint: .trailing)
+                        .ignoresSafeArea()
                 )
                 .onOpenURL { url in
                     SceneDelegateProxy.shared.handle(openURL: url)
