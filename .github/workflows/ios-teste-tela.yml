@@ -14,7 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci && cp .env.example .env && npm run build:mobile ios
-      - run: xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath a.xcarchive CODE_SIGNING_ALLOWED=NO 2>&1 | grep -aE "error:|warning: .*App/App|ARCHIVE"
+      - run: |
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath a.xcarchive CODE_SIGNING_ALLOWED=NO 2>&1 | grep -aE "error:|warning: .*App/App|ARCHIVE"
   tela:
     runs-on: xcode-27
     timeout-minutes: 35
